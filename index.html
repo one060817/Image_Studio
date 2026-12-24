@@ -21,7 +21,7 @@
   --accent:#222;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:#fff}
+html{scroll-behavior:smooth;background:#fff;overflow-x:hidden;max-width:100%}
 body{
   margin:0;
   padding-top:env(safe-area-inset-top, 0px);
@@ -34,6 +34,8 @@ body{
   font-size:15px;
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  max-width:100%;
 }
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -47,6 +49,7 @@ button{cursor:pointer}
   border:1px solid #e5e5e5;
   border-radius:30px;
   background:#fff;
+  overflow-x:clip;
 }
 
 /* Header */
@@ -636,7 +639,7 @@ button{cursor:pointer}
 /* Library Binder / Divider Tabs */
 .binder-layout{
   display:grid;
-  grid-template-columns:56px 1fr;
+  grid-template-columns:56px minmax(0, 1fr);
   align-items:stretch;
   position:relative;
   min-height:max(560px, calc(100vh - 210px));
@@ -691,22 +694,38 @@ button{cursor:pointer}
   min-height:max(560px, calc(100vh - 210px));
   position:relative;
   z-index:1;
+  min-width:0;
+  overflow:hidden;
 }
 .lib-item{
   border:1px solid #e6e6e6;
   border-radius:12px;
-  padding:12px 14px;
+  padding:12px 12px;
   background:#fafafa;
   margin-bottom:10px;
+  min-width:0;
+  overflow:hidden;
 }
 .lib-item-head{
   display:flex;
   justify-content:space-between;
-  align-items:center;
+  align-items:flex-start;
   gap:8px;
   margin-bottom:4px;
 }
-.lib-item-title{font-size:14px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.lib-item-head .actions{
+  flex-wrap:nowrap;
+  flex:none;
+  gap:5px;
+}
+.lib-item-title{
+  font-size:14px;
+  font-weight:700;
+  min-width:0;
+  flex:1;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
 .lib-item-preview{
   font-size:12px;
   color:#666;
@@ -716,6 +735,8 @@ button{cursor:pointer}
   -webkit-box-orient:vertical;
   overflow:hidden;
   white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
 }
 .lib-editor{
   background:#f7f7f7;
@@ -979,7 +1000,7 @@ button{cursor:pointer}
   .grid3{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .preview{min-height:240px}
   .decision-actions{grid-template-columns:1fr}
-  .binder-layout{grid-template-columns:46px 1fr;min-height:max(520px, calc(100vh - 180px))}
+  .binder-layout{grid-template-columns:46px minmax(0, 1fr);min-height:max(520px, calc(100vh - 180px))}
   .binder-tab{font-size:10.5px;padding:10px 3px}
   .binder-sheet{padding:12px 10px;min-height:max(520px, calc(100vh - 180px))}
 }
@@ -1415,7 +1436,7 @@ button{cursor:pointer}
               <span class="subtle">支持 DOCX / PDF / TXT / MD</span>
             </div>
             <label class="facelock-row" style="margin-top:0">
-              <span>锁脸（保持面部特征一致）</span>
+              <span>锁脸（仅锁五官，表情随提示词）</span>
               <input type="checkbox" id="libPersonaFaceLock">
             </label>
             <input type="file" id="libPersonaFileInput" accept=".docx,.pdf,.txt,.md,.text" class="hidden">
@@ -2059,9 +2080,10 @@ function renderLibraryView(){
     return;
   }
 
-  const list=state.library[activeLibTab]||[];
+  const fullList=state.library[activeLibTab]||[];
+  const list=editingLibId?fullList.filter(it=>it.id!==editingLibId):fullList;
   if(!list.length){
-    $('libList').innerHTML='<div class="hint" style="padding:24px 4px;text-align:center">暂无已保存的方案，点击右上角“＋ 新增”开始创建。</div>';
+    $('libList').innerHTML=editingLibId?'':'<div class="hint" style="padding:24px 4px;text-align:center">暂无已保存的方案，点击右上角“＋ 新增”开始创建。</div>';
     return;
   }
   $('libList').innerHTML=list.map(it=>`
@@ -2109,9 +2131,10 @@ $('libNewBtn').onclick=()=>{
   $('libPersonaFaceLock').checked=false;
   renderPoseImgGrid();
   $('libEditor').classList.remove('hidden');
+  renderLibraryView();
   $('libItemName').focus();
 };
-$('libCancelBtn').onclick=()=>{$('libEditor').classList.add('hidden');editingLibId=null;editingPoseImages=[]};
+$('libCancelBtn').onclick=()=>{$('libEditor').classList.add('hidden');editingLibId=null;editingPoseImages=[];renderLibraryView()};
 
 $('libImportBtn').onclick=()=>$('libImportFile').click();
 $('libImportFile').onchange=async e=>{
@@ -2292,6 +2315,7 @@ $('libList').addEventListener('click',e=>{
     editingPoseImages=Array.isArray(item.images)?item.images.slice():[];
     renderPoseImgGrid();
     $('libEditor').classList.remove('hidden');
+    renderLibraryView();
     $('libItemName').focus();
     return;
   }
@@ -2385,7 +2409,7 @@ function renderPersonaCards(){
       <textarea class="textarea persona-textarea" data-persona-index="${i}" placeholder="人设描述（选填）……">${esc(p.text||'')}</textarea>
       ${imgs.length?`<div class="pose-img-grid" style="margin-top:8px">${imgs.map((src,j)=>`<div class="pose-thumb"><img src="${src}" data-zoom="${src}" alt="参考图"><button type="button" data-del-persona-img="${i}:${j}" aria-label="删除参考图">×</button></div>`).join('')}</div>`:''}
       <label class="facelock-row">
-        <span>锁脸（保持面部特征一致）</span>
+        <span>锁脸（仅锁五官，表情随提示词）</span>
         <input type="checkbox" data-facelock-index="${i}" ${p.faceLock?'checked':''}>
       </label>
     </div>`;
@@ -2508,7 +2532,7 @@ function composedPrompt(){
   const activePersonas=(state.personas||[]).filter(p=>p.text?.trim()||(Array.isArray(p.images)&&p.images.length)||p.faceLock);
   const personas=activePersonas.filter(p=>p.text?.trim()).map((p,i)=>`Character ${i+1} (${p.name||'角色'+(i+1)}${p.faceLock?', FACE LOCK ENABLED':''}): ${p.text.trim()}`);
   const faceLockList=activePersonas.filter(p=>p.faceLock).map((p,i)=>p.name||('角色'+(i+1)));
-  const faceLockBlock=faceLockList.length?`\n\nCRITICAL FACE LOCK: Strictly preserve the exact facial features, eyes, nose, lips, jawline, and likeness of ${faceLockList.join(', ')} consistently from the reference.` :'';
+  const faceLockBlock=faceLockList.length?`\n\nCRITICAL IDENTITY / FACE-LOCK: Preserve only the underlying facial identity and bone structure (face shape, jawline, eye shape and spacing, nose bridge, lip shape, brows, and unique markings) for ${faceLockList.join(', ')}. Do NOT copy, freeze, or repeat the facial expression, gaze direction, eyebrow tension, or mouth pose from the reference image. Dynamically render the facial expression, emotion, gaze, and head angle requested in the prompt while keeping them unmistakably the same person.` :'';
   const personaBlock=(personas.length?'\n\nCharacter references (keep each character visually distinct):\n'+personas.join('\n\n'):'')+faceLockBlock;
 
   if(state.tab==='gpt'){
