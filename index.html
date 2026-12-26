@@ -1361,6 +1361,12 @@ button{cursor:pointer}
             <input class="input" id="naiManualModel" placeholder="例如：nai-diffusion-4-5-full">
             <button type="button" class="secondary btn-sm" id="addNaiModelBtn">添加</button>
           </div>
+          <div class="actions" style="margin-top:6px;gap:5px">
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-4-5-full">+ V4.5 Full</button>
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-4-5-curated">+ V4.5 Curated</button>
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-4-full">+ V4 Full</button>
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-3">+ V3</button>
+          </div>
         </div>
         <div class="actions">
           <button type="button" class="primary btn-sm" id="saveNaiProfileBtn">保存方案</button>
@@ -1885,12 +1891,40 @@ async function fetchModelsFor(provider,fromWorkspace){
   }
   if(!key){setStatus('请先填写 API Key / Token。','err');toast('请先填写 API Key');return}
 
-  const endpoint=isGpt?normalizeOpenAIBase(base)+'/models':normalizeOpenAIBase(base)+'/models';
+  const normBase=normalizeOpenAIBase(base);
+  const candidates=[normBase+'/models'];
+  if(!/\/v1$/i.test(normBase))candidates.push(normBase+'/v1/models');
+  try{
+    const u=new URL(normBase);
+    const originV1=u.origin+'/v1/models';
+    const originApiV1=u.origin+'/api/v1/models';
+    if(!candidates.includes(originV1))candidates.push(originV1);
+    if(!candidates.includes(originApiV1))candidates.push(originApiV1);
+  }catch(_){}
   setStatus('正在拉取模型列表…','');
   try{
-    const r=await fetch(endpoint,{headers:{'Authorization':'Bearer '+key}});
-    if(!r.ok)throw Error(`HTTP ${r.status}：${(await r.text()).slice(0,200)}`);
-    const j=await r.json();
+    let j=null,usedEndpoint='',lastErr='';
+    for(const ep of candidates){
+      try{
+        const r=await fetch(ep,{headers:{'Authorization':'Bearer '+key}});
+        if(r.ok){
+          j=await r.json();
+          usedEndpoint=ep;
+          break;
+        }
+        lastErr=`HTTP ${r.status}：${(await r.text()).slice(0,200)}`;
+        if(r.status!==404&&r.status!==405)throw Error(lastErr);
+      }catch(fe){
+        lastErr=fe.message||lastErr;
+        if(!/404|405|Failed to fetch/i.test(lastErr))throw fe;
+      }
+    }
+    if(!j)throw Error((lastErr||'未找到模型接口')+'（已自动尝试：'+candidates.map(x=>x.replace(/^https?:\/\/[^/]+/,'')).join('、')+'）');
+    if(usedEndpoint&&usedEndpoint!==normBase+'/models'){
+      const newBase=usedEndpoint.replace(/\/models$/i,'');
+      profile.base=newBase;
+      $(isGpt?'gptBase':'naiBase').value=newBase;
+    }
     let models=[];
     if(Array.isArray(j.data))models=j.data.map(x=>typeof x==='string'?x:x.id).filter(Boolean);
     else if(Array.isArray(j.models))models=j.models.map(x=>typeof x==='string'?x:(x.id||x.name)).filter(Boolean);
@@ -1909,7 +1943,7 @@ async function fetchModelsFor(provider,fromWorkspace){
     setStatus(`拉取成功，共获取 ${models.length} 个模型。`,'ok');
     toast(`已拉取 ${models.length} 个模型`);
   }catch(e){
-    const extra=!isGpt?'（若为官方 NovelAI 接口，可在下方手动添加模型 ID）':'';
+    const extra=!isGpt?'（该站点可能不支持 /models 自动拉取，请直接点下方快捷按钮或手动添加模型 ID）':'';
     setStatus(`拉取失败：${e.message||'网络或接口错误'}${extra}`,'err');
     toast('模型拉取失败');
   }
@@ -1920,8 +1954,7 @@ $('fetchNaiModelsBtn').onclick=()=>fetchModelsFor('novel',false);
 $('quickFetchGptBtn').onclick=()=>fetchModelsFor('gpt',true);
 $('quickFetchNaiBtn').onclick=()=>fetchModelsFor('novel',true);
 
-$('addNaiModelBtn').onclick=()=>{
-  const m=$('naiManualModel').value.trim();
+function addNaiModel(m){
   if(!m){toast('请输入模型 ID');return}
   let p=getActiveProfile('novel');
   if(!p)p=saveProfile('novel');
@@ -1932,8 +1965,13 @@ $('addNaiModelBtn').onclick=()=>{
   persist();
   renderModelChips('nai',p.models,p.selectedModel);
   syncActiveModelsToWorkspace();
-  toast(`已添加模型：${m}`);
-};
+  toast(`已添加并选用：${m}`);
+}
+$('addNaiModelBtn').onclick=()=>addNaiModel($('naiManualModel').value.trim());
+document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-quick-nai-model]');
+  if(q)addNaiModel(q.dataset.quickNaiModel);
+});
 
 function renderModelPickerList(){
   const p=getActiveProfile(modelPickerProvider);
@@ -2669,7 +2707,9 @@ async function novelGenerate(){
       sm_dyn:false,cfg_rescale:0,noise_schedule:'native'
     }
   };
-  const r=await fetch(p.base||'https://image.novelai.net/ai/generate-image',{
+  let naiUrl=(p.base||'https://image.novelai.net/ai/generate-image').trim().replace(/\/+$/,'');
+  if(!/\/ai\/generate-image$/i.test(naiUrl))naiUrl+='/ai/generate-image';
+  const r=await fetch(naiUrl,{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
     body:JSON.stringify(body)
