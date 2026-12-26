@@ -802,6 +802,12 @@ button{cursor:pointer}
   border:1px solid var(--line);
   background:var(--soft);
   position:relative;
+  transition:opacity .12s ease,transform .12s ease;
+}
+.hist-lib-item.removing{
+  opacity:0;
+  transform:scale(.88);
+  pointer-events:none;
 }
 .hist-lib-item img{
   width:100%;
@@ -1077,7 +1083,7 @@ button{cursor:pointer}
             <button class="secondary btn-sm" type="button" id="uploadPersonaRefBtn">＋ 参考图</button>
             <button class="secondary btn-sm" type="button" id="clearPersonaBtn">清空全部</button>
           </div>
-          <select class="select" id="personaLibSelect" style="padding:8px 10px;font-size:13px"><option value="">— 从文件夹选择人设添加 —</option></select>
+          <button type="button" class="model-trigger" id="personaLibSelectBtn" style="padding:8px 10px;font-size:13px"><span id="personaLibSelectLabel">— 从文件夹选择人设添加 —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
           <input type="file" id="personaFile" accept=".docx,.pdf,.txt,.md,.text" class="hidden" multiple>
           <input type="file" id="personaRefFile" accept="image/*" class="hidden" multiple>
           <div id="personaCards"></div>
@@ -1089,7 +1095,7 @@ button{cursor:pointer}
           <div class="prompt-pair">
             <div class="field" style="margin-bottom:10px">
               <label>提示词方案 <span>正反面一起保存与调用</span></label>
-              <select class="select" id="gptPromptPreset" style="padding:8px 10px;font-size:13px"><option value="">— 选择已保存的 GPT 提示词方案 —</option></select>
+              <button type="button" class="model-trigger" id="gptPromptPresetBtn" style="padding:8px 10px;font-size:13px"><span id="gptPromptPresetLabel">— 选择已保存的 GPT 提示词方案 —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="field" style="margin-bottom:12px">
               <label>正面提示词 <span>Positive Prompt</span></label>
@@ -1103,29 +1109,22 @@ button{cursor:pointer}
           <div class="field">
             <label>姿势 / 动作 <span>Pose · 非必填</span></label>
             <div class="preset-row">
-              <select class="select" id="gptPosePreset"><option value="">— 选择已保存的姿势方案（不读例图） —</option></select>
+              <button type="button" class="model-trigger" id="gptPosePresetBtn" style="padding:8px 10px;font-size:13px"><span id="gptPosePresetLabel">— 选择已保存的姿势方案（不读例图） —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <textarea class="textarea compact" id="gptPose" placeholder="可选：描述人物姿势、动作、手部位置或互动方式……"></textarea>
           </div>
         </div>
 
-        <!-- Novel Prompts (Simplified) -->
+        <!-- Novel Prompts: 画师串(正+反) + 姿势 -->
         <div class="novel-only">
-          <div class="field">
-            <label>画师串 <span>Artist Tags</span></label>
-            <div class="preset-row">
-              <select class="select" id="naiArtistPreset"><option value="">— 选择已保存的画师串方案 —</option></select>
-            </div>
-            <textarea class="textarea compact" id="naiArtist" placeholder="artist:name, artist:name..."></textarea>
-          </div>
           <div class="prompt-pair">
             <div class="field" style="margin-bottom:10px">
-              <label>提示词方案 <span>正反面一起保存与调用</span></label>
-              <select class="select" id="naiPositivePreset" style="padding:8px 10px;font-size:13px"><option value="">— 选择已保存的 Novel 提示词方案 —</option></select>
+              <label>画师串方案 <span>画师串与反面词一起保存与调用</span></label>
+              <button type="button" class="model-trigger" id="naiArtistPresetBtn" style="padding:8px 10px;font-size:13px"><span id="naiArtistPresetLabel">— 选择已保存的画师串方案（不读例图） —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="field" style="margin-bottom:12px">
-              <label>正面提示词 <span>Positive Prompt</span></label>
-              <textarea class="textarea" id="naiPositive" placeholder="1girl, long hair, blue eyes, white dress, garden, soft light..."></textarea>
+              <label>画师串 <span>Artist Tags</span></label>
+              <textarea class="textarea" id="naiArtist" placeholder="artist:name, artist:name..."></textarea>
             </div>
             <div class="field">
               <label>反向提示词 <span>Undesired Content</span></label>
@@ -1135,7 +1134,7 @@ button{cursor:pointer}
           <div class="field">
             <label>姿势 / 动作 <span>Pose · 非必填</span></label>
             <div class="preset-row">
-              <select class="select" id="naiPosePreset"><option value="">— 选择已保存的姿势方案（不读例图） —</option></select>
+              <button type="button" class="model-trigger" id="naiPosePresetBtn" style="padding:8px 10px;font-size:13px"><span id="naiPosePresetLabel">— 选择已保存的姿势方案（不读例图） —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <textarea class="textarea compact" id="naiPose" placeholder="standing, looking back..."></textarea>
           </div>
@@ -1497,6 +1496,20 @@ button{cursor:pointer}
   </div>
 </div>
 
+<!-- Searchable Preset Picker Modal -->
+<div class="modalback" id="presetPickerModal">
+  <div class="modal model-picker-modal">
+    <div class="model-picker-head">
+      <h3 id="presetPickerTitle">选择方案</h3>
+      <button type="button" class="icon-back" id="closePresetPicker" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <input type="search" class="input" id="presetSearchInput" placeholder="输入关键词搜索方案……" autocomplete="off">
+    <div class="model-picker-list" id="presetPickerList"></div>
+  </div>
+</div>
+
 <!-- Full-Screen Textarea Editor with Search -->
 <div class="fs-editor" id="fsEditorModal">
   <div class="fs-head">
@@ -1563,7 +1576,7 @@ let histSelected=new Set();
 const libMeta={
   gpt_prompt:{title:'GPT 提示词方案',desc:'仅在 GPT 生图板块中显示与调用，与 Novel 提示词不互通。',label:'GPT 正面提示词内容',placeholder:'描述画面、构图、光线、质感……'},
   novel_prompt:{title:'Novel 提示词方案',desc:'仅在 Novel 生图板块中显示与调用，与 GPT 提示词不互通。',label:'Novel 正面提示词内容',placeholder:'1girl, long hair, blue eyes, white dress...'},
-  artist:{title:'画师串方案',desc:'可多选上传例图仅作画风参考；在生图界面选择此方案时不会读取例图。',label:'画师串 Tag',placeholder:'artist:name, artist:name...'},
+  artist:{title:'画师串方案',desc:'画师串与反面提示词一起保存与调用；例图仅作画风参考，选择方案时不会读取。',label:'画师串 Tag',placeholder:'artist:name, artist:name...'},
   pose:{title:'姿势方案',desc:'可多选上传例图仅作参考；在生图界面选择此姿势方案时不会读取例图。',label:'姿势 / 动作提示词',placeholder:'standing, looking back, hand on hip...'},
   persona:{title:'角色人设方案',desc:'支持人设文字、参考图与锁脸；选择方案后会一并读入。',label:'角色人设内容（选填）',placeholder:'填写角色的外貌、发型、瞳色、服装、性格气质等视觉特征……'},
   history:{title:'历史生图',desc:'查看所有已生成的图片，点击查看大图，支持单张删除或批量删除。',label:'',placeholder:''}
@@ -1652,9 +1665,12 @@ async function idbSet(key,val){
 }
 
 let _persistWarned=false;
+let _persistTimer=null;
 function persist(){
-  const snapshot=state;
-  openIDB().then(()=>idbSet(idbKey,snapshot)).then(()=>{
+  clearTimeout(_persistTimer);
+  _persistTimer=setTimeout(()=>{
+    const snapshot=state;
+    openIDB().then(()=>idbSet(idbKey,snapshot)).then(()=>{
     try{
       // Keep a lightweight metadata-free copy out of localStorage once IDB succeeds
       localStorage.setItem(storeKey+'_migrated','1');
@@ -1669,6 +1685,7 @@ function persist(){
       }
     }
   });
+  },80);
 }
 
 async function loadFromIDB(){
@@ -2029,53 +2046,123 @@ function updateLibCounts(){
   if(hc)hc.textContent=(state.history||[]).length;
 }
 
+let _presetPickerCfg=null;
 function syncPresetDropdowns(){
-  const fill=(selectId,libKey,placeholder)=>{
-    const sel=$(selectId);
-    const prev=sel.value;
+  // Labels remain synced automatically when picking; reset if deleted
+  const check=(lblId,libKey,defText)=>{
+    const el=$(lblId);
+    if(!el)return;
     const list=state.library[libKey]||[];
-    sel.innerHTML=`<option value="">${placeholder}</option>`+list.map(it=>`<option value="${esc(it.id)}">${esc(it.name||'未命名方案')}</option>`).join('');
-    if(list.some(it=>it.id===prev))sel.value=prev;
-  };
-  fill('gptPromptPreset','gpt_prompt','— 选择已保存的 GPT 提示词方案 —');
-  fill('naiPositivePreset','novel_prompt','— 选择已保存的 Novel 提示词方案 —');
-  fill('naiArtistPreset','artist','— 选择已保存的画师串方案（不读例图） —');
-  fill('gptPosePreset','pose','— 选择已保存的姿势方案（不读例图） —');
-  fill('naiPosePreset','pose','— 选择已保存的姿势方案（不读例图） —');
-  fill('personaLibSelect','persona','— 从文件夹选择人设添加 —');
-}
-
-function bindPresetSelect(selectId,libKey,targetTextareaId,targetNegId){
-  $(selectId).onchange=()=>{
-    const id=$(selectId).value;
-    if(!id)return;
-    const item=(state.library[libKey]||[]).find(x=>x.id===id);
-    if(item){
-      // Strictly copy ONLY text content — pose example images are NEVER read here.
-      $(targetTextareaId).value=item.content||'';
-      if(targetNegId&&$(targetNegId))$(targetNegId).value=item.negative||'';
-      updatePromptCount();
-      toast(`已载入方案：${item.name}`);
+    if(el.dataset.selectedId&&!list.some(x=>x.id===el.dataset.selectedId)){
+      delete el.dataset.selectedId;
+      el.textContent=defText;
     }
   };
+  check('gptPromptPresetLabel','gpt_prompt','— 选择已保存的 GPT 提示词方案 —');
+  check('naiArtistPresetLabel','artist','— 选择已保存的画师串方案（不读例图） —');
+  check('gptPosePresetLabel','pose','— 选择已保存的姿势方案（不读例图） —');
+  check('naiPosePresetLabel','pose','— 选择已保存的姿势方案（不读例图） —');
 }
-bindPresetSelect('gptPromptPreset','gpt_prompt','prompt','gptNegative');
-bindPresetSelect('naiPositivePreset','novel_prompt','naiPositive','negative');
-bindPresetSelect('naiArtistPreset','artist','naiArtist');
-bindPresetSelect('gptPosePreset','pose','gptPose');
-bindPresetSelect('naiPosePreset','pose','naiPose');
-$('personaLibSelect').onchange=()=>{
-  const id=$('personaLibSelect').value;
-  if(!id)return;
-  const item=(state.library.persona||[]).find(x=>x.id===id);
+
+function renderPresetPickerList(){
+  if(!_presetPickerCfg)return;
+  const list=state.library[_presetPickerCfg.libKey]||[];
+  const q=$('presetSearchInput').value.trim().toLowerCase();
+  const filtered=q?list.filter(it=>(it.name||'').toLowerCase().includes(q)||(it.content||'').toLowerCase().includes(q)):list;
+  const box=$('presetPickerList');
+  if(!list.length){
+    box.innerHTML='<div class="hint" style="text-align:center;padding:24px 8px">当前分类还没有保存的方案，请先到右上角文件夹中添加。</div>';
+    return;
+  }
+  if(!filtered.length){
+    box.innerHTML='<div class="hint" style="text-align:center;padding:24px 8px">没有找到匹配的方案。</div>';
+    return;
+  }
+  const curId=_presetPickerCfg.labelEl?.dataset.selectedId||'';
+  box.innerHTML=filtered.map(it=>`<button type="button" class="model-picker-item ${it.id===curId?'active':''}" data-pick-preset="${esc(it.id)}"><span>${esc(it.name||'未命名方案')}</span>${it.id===curId?'<span>✓</span>':''}</button>`).join('');
+}
+
+function openPresetPicker(cfg){
+  _presetPickerCfg=cfg;
+  $('presetPickerTitle').textContent=cfg.title;
+  $('presetSearchInput').value='';
+  renderPresetPickerList();
+  $('presetPickerModal').classList.add('show');
+  setTimeout(()=>$('presetSearchInput').focus(),60);
+}
+
+$('closePresetPicker').onclick=()=>$('presetPickerModal').classList.remove('show');
+$('presetPickerModal').addEventListener('click',e=>{if(e.target===$('presetPickerModal'))$('presetPickerModal').classList.remove('show')});
+$('presetSearchInput').addEventListener('input',renderPresetPickerList);
+$('presetPickerList').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-pick-preset]');
+  if(!btn||!_presetPickerCfg)return;
+  const id=btn.dataset.pickPreset;
+  const item=(state.library[_presetPickerCfg.libKey]||[]).find(x=>x.id===id);
   if(item){
+    _presetPickerCfg.onPick(item);
+    if(_presetPickerCfg.labelEl&&!_presetPickerCfg.noStick){
+      _presetPickerCfg.labelEl.textContent=item.name||'未命名方案';
+      _presetPickerCfg.labelEl.dataset.selectedId=item.id;
+    }
+  }
+  $('presetPickerModal').classList.remove('show');
+});
+
+$('gptPromptPresetBtn').onclick=()=>openPresetPicker({
+  title:'选择 GPT 提示词方案',
+  libKey:'gpt_prompt',
+  labelEl:$('gptPromptPresetLabel'),
+  onPick:item=>{
+    $('prompt').value=item.content||'';
+    $('gptNegative').value=item.negative||'';
+    updatePromptCount();
+    toast(`已载入方案：${item.name}`);
+  }
+});
+$('naiArtistPresetBtn').onclick=()=>openPresetPicker({
+  title:'选择画师串方案',
+  libKey:'artist',
+  labelEl:$('naiArtistPresetLabel'),
+  onPick:item=>{
+    // Load artist tags + negative prompt together; NEVER load example images.
+    $('naiArtist').value=item.content||'';
+    $('negative').value=item.negative||'';
+    updatePromptCount();
+    toast(`已载入画师串：${item.name}`);
+  }
+});
+$('gptPosePresetBtn').onclick=()=>openPresetPicker({
+  title:'选择姿势方案',
+  libKey:'pose',
+  labelEl:$('gptPosePresetLabel'),
+  onPick:item=>{
+    $('gptPose').value=item.content||'';
+    updatePromptCount();
+    toast(`已载入姿势：${item.name}`);
+  }
+});
+$('naiPosePresetBtn').onclick=()=>openPresetPicker({
+  title:'选择姿势方案',
+  libKey:'pose',
+  labelEl:$('naiPosePresetLabel'),
+  onPick:item=>{
+    $('naiPose').value=item.content||'';
+    updatePromptCount();
+    toast(`已载入姿势：${item.name}`);
+  }
+});
+$('personaLibSelectBtn').onclick=()=>openPresetPicker({
+  title:'选择人设方案',
+  libKey:'persona',
+  noStick:true,
+  onPick:item=>{
     state.personas.push({id:uid('p'),name:item.name||'未命名角色',text:item.content||'',images:Array.isArray(item.images)?item.images.slice():[],faceLock:Boolean(item.faceLock)});
     persist();
     renderPersonaCards();
     toast(`已添加人设：${item.name}`);
   }
-  $('personaLibSelect').value='';
-};
+});
 
 function renderLibraryView(){
   updateLibCounts();
@@ -2086,7 +2173,7 @@ function renderLibraryView(){
   $('libContentLabel').textContent=meta.label;
   $('libItemContent').placeholder=meta.placeholder;
   const isHistoryTab=activeLibTab==='history';
-  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt';
+  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   $('libImportBtn').classList.toggle('hidden',isHistoryTab);
   $('libNewBtn').classList.toggle('hidden',isHistoryTab);
@@ -2196,7 +2283,7 @@ $('libImportFile').onchange=async e=>{
               if(!it||typeof it!=='object')return;
               const id=it.id&&!existingIds.has(it.id)?it.id:uid('lib');
               const item={id,name:String(it.name||'未命名方案'),content:String(it.content||'')};
-              if(k==='gpt_prompt'||k==='novel_prompt')item.negative=String(it.negative||'');
+              if(k==='gpt_prompt'||k==='novel_prompt'||k==='artist')item.negative=String(it.negative||'');
               if(k==='pose'||k==='artist'||k==='persona')item.images=Array.isArray(it.images)?it.images.slice():[];
               if(k==='persona')item.faceLock=Boolean(it.faceLock);
               target.unshift(item);
@@ -2209,7 +2296,7 @@ $('libImportFile').onchange=async e=>{
           data.forEach(it=>{
             if(!it||typeof it!=='object')return;
             const item={id:uid('lib'),name:String(it.name||'未命名方案'),content:String(it.content||'')};
-            if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt')item.negative=String(it.negative||'');
+            if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative=String(it.negative||'');
             if(activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona')item.images=Array.isArray(it.images)?it.images.slice():[];
             if(activeLibTab==='persona')item.faceLock=Boolean(it.faceLock);
             target.unshift(item);
@@ -2218,7 +2305,7 @@ $('libImportFile').onchange=async e=>{
         }else if(data&&typeof data==='object'){
           const target=state.library[activeLibTab];
           const item={id:uid('lib'),name:String(data.name||f.name.replace(/\.[^.]+$/,'')),content:String(data.content||data.prompt||JSON.stringify(data,null,2))};
-          if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt')item.negative=String(data.negative||'');
+          if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative=String(data.negative||'');
           if(activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona')item.images=Array.isArray(data.images)?data.images.slice():[];
           if(activeLibTab==='persona')item.faceLock=Boolean(data.faceLock);
           target.unshift(item);
@@ -2227,7 +2314,7 @@ $('libImportFile').onchange=async e=>{
       }else if(['docx','txt','md','text'].includes(ext)){
         const text=await extractPersonaFile(f);
         const item={id:uid('lib'),name:f.name.replace(/\.[^.]+$/,''),content:text};
-        if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt')item.negative='';
+        if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative='';
         if(activeLibTab==='pose'||activeLibTab==='artist')item.images=[];
         state.library[activeLibTab].unshift(item);
         added++;
@@ -2249,7 +2336,7 @@ $('libImportFile').onchange=async e=>{
 $('libSaveBtn').onclick=()=>{
   const name=$('libItemName').value.trim();
   const content=$('libItemContent').value.trim();
-  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt';
+  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   const negative=isPromptPair?$('libItemNegative').value.trim():'';
   if(!name){toast('请填写方案名称');return}
@@ -2296,16 +2383,42 @@ $('histSelectAllBtn').onclick=()=>{
   else for(let i=0;i<len;i++)histSelected.add(i);
   renderLibraryView();
 };
+function reindexHistGrid(){
+  const grid=$('libList').querySelector('.hist-lib-grid');
+  if(!grid)return;
+  const items=grid.querySelectorAll('.hist-lib-item');
+  if(!items.length){
+    $('libList').innerHTML='<div class="hint" style="padding:36px 4px;text-align:center">暂无历史生图记录，去工作台生成一张吧。</div>';
+    if(histBatchMode){histBatchMode=false;$('histBatchToggleBtn').textContent='批量管理';$('histBatchBar').classList.add('hidden');}
+    return;
+  }
+  items.forEach((el,i)=>{
+    el.dataset.histIdx=String(i);
+    const img=el.querySelector('img');
+    if(img)img.dataset.histTap=String(i);
+    const delBtn=el.querySelector('.hist-lib-del');
+    if(delBtn)delBtn.dataset.histDel=String(i);
+  });
+}
+
 $('histBatchDeleteBtn').onclick=()=>{
   if(!histSelected.size)return;
   const count=histSelected.size;
+  const toDelete=new Set(histSelected);
   askConfirm('批量删除历史生图',`确定删除选中的 ${count} 张图片吗？删除后无法恢复。`,()=>{
-    state.history=(state.history||[]).filter((_,i)=>!histSelected.has(i));
+    const grid=$('libList').querySelector('.hist-lib-grid');
+    if(grid){
+      [...grid.querySelectorAll('.hist-lib-item')].forEach((el,i)=>{
+        if(toDelete.has(i))el.remove();
+      });
+    }
+    state.history=(state.history||[]).filter((_,i)=>!toDelete.has(i));
     histSelected.clear();
-    if(!state.history.length)histBatchMode=false;
+    updateLibCounts();
+    $('histSelectedCount').textContent='已选 0 张';
+    $('histBatchDeleteBtn').disabled=true;
+    reindexHistGrid();
     persist();
-    renderHistory();
-    renderLibraryView();
     toast(`已删除 ${count} 张历史图片`);
   });
 };
@@ -2315,22 +2428,33 @@ $('libList').addEventListener('click',e=>{
     const del=e.target.dataset.histDel;
     if(del!==undefined){
       const idx=Number(del);
-      askConfirm('删除历史生图','确定删除这张历史图片吗？',()=>{
-        state.history.splice(idx,1);
-        persist();
-        renderHistory();
+      const card=e.target.closest('.hist-lib-item');
+      state.history.splice(idx,1);
+      updateLibCounts();
+      if(card){
+        card.classList.add('removing');
+        setTimeout(()=>{card.remove();reindexHistGrid();},120);
+      }else{
         renderLibraryView();
-        toast('已删除');
-      });
+      }
+      persist();
       return;
     }
     const tap=e.target.dataset.histTap;
     if(tap!==undefined){
       const idx=Number(tap);
       if(histBatchMode){
+        const card=e.target.closest('.hist-lib-item');
         if(histSelected.has(idx))histSelected.delete(idx);
         else histSelected.add(idx);
-        renderLibraryView();
+        if(card){
+          const picked=histSelected.has(idx);
+          card.classList.toggle('picked',picked);
+          const ck=card.querySelector('.hist-lib-check');
+          if(ck)ck.textContent=picked?'✓':'';
+        }
+        $('histSelectedCount').textContent=`已选 ${histSelected.size} 张`;
+        $('histBatchDeleteBtn').disabled=histSelected.size===0;
       }else{
         const h=state.history[idx];
         if(h){$('lightboxImg').src=h.url;$('lightboxModal').classList.add('show');}
@@ -2579,7 +2703,7 @@ function composedPrompt(){
     const neg=$('gptNegative').value.trim();
     return pos+(pose?'\n\nPose / Action: '+pose:'')+personaBlock+(neg?'\n\nPlease avoid or exclude the following elements: '+neg:'')+(dir?'\n\nFor this variation, make the following changes while preserving the rest: '+dir:'');
   }
-  const parts=[$('naiArtist').value.trim(),$('naiPositive').value.trim(),$('naiPose').value.trim()].filter(Boolean);
+  const parts=[$('naiArtist').value.trim(),$('naiPose').value.trim()].filter(Boolean);
   if(personaBlock)parts.push(personaBlock);
   if(dir)parts.push(dir);
   return parts.join(', ');
