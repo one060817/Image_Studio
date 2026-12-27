@@ -642,8 +642,7 @@ button{cursor:pointer}
   flex-direction:column;
   gap:0;
   position:relative;
-  min-height:max(540px, calc(100vh - 160px));
-  min-height:max(540px, calc(100dvh - 160px));
+  min-height:0;
 }
 .binder-tabs{
   display:flex;
@@ -703,8 +702,8 @@ button{cursor:pointer}
   border-radius:14px;
   border-top-left-radius:10px;
   padding:16px 14px;
-  min-height:max(540px, calc(100vh - 160px));
-  min-height:max(540px, calc(100dvh - 160px));
+  min-height:max(480px, calc(100vh - 215px));
+  min-height:max(480px, calc(100dvh - 215px));
   position:relative;
   z-index:1;
   min-width:0;
@@ -1176,9 +1175,9 @@ button{cursor:pointer}
   .grid3{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .preview{min-height:240px}
   .decision-actions{grid-template-columns:1fr}
-  .binder-layout{min-height:max(540px, calc(100vh - 150px));min-height:max(540px, calc(100dvh - 150px))}
+  .binder-layout{min-height:0}
   .binder-tab{font-size:12.5px;padding:7px 12px}
-  .binder-sheet{padding:13px 11px;min-height:max(540px, calc(100vh - 150px));min-height:max(540px, calc(100dvh - 150px))}
+  .binder-sheet{padding:13px 11px;min-height:max(460px, calc(100vh - 205px));min-height:max(460px, calc(100dvh - 205px))}
 }
 </style>
 </head>
@@ -3306,15 +3305,15 @@ function composedPrompt(){
     return pos+(pose?'\n\nPose / Action: '+pose:'')+personaBlock+(neg?'\n\nPlease avoid or exclude the following elements: '+neg:'')+(dir?'\n\nFor this variation, make the following changes while preserving the rest: '+dir:'');
   }
 
-  // NovelAI mode: clean comma-separated tags only (pose first for higher weight -> character -> artist)
+  // NovelAI mode: clean comma-separated tags only (artist -> character -> pose)
   // Do NOT inject English prose essays or "Do NOT..." face-lock sentences (NovelAI reads them as positive tokens!)
-  const poseTags=cleanNovelTags($('naiPose').value);
   const artistTags=cleanNovelTags($('naiArtist').value);
   const charTags=activePersonas.map(p=>cleanNovelTags(p.text)).filter(Boolean);
+  const poseTags=cleanNovelTags($('naiPose').value);
   const parts=[];
-  if(poseTags)parts.push(poseTags);
-  if(charTags.length)parts.push(...charTags);
   if(artistTags)parts.push(artistTags);
+  if(charTags.length)parts.push(...charTags);
+  if(poseTags)parts.push(poseTags);
   if(dir)parts.push(cleanNovelTags(dir));
   return parts.join(', ');
 }
