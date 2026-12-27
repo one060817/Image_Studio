@@ -636,35 +636,46 @@ button{cursor:pointer}
 }
 .model-chip.active{background:#222;color:#fff;border-color:#222}
 
-/* Library Binder / Divider Tabs */
+/* Library Horizontal Binder / Divider Tabs & Independent Groups */
 .binder-layout{
-  display:grid;
-  grid-template-columns:56px minmax(0, 1fr);
-  align-items:stretch;
+  display:flex;
+  flex-direction:column;
+  gap:0;
   position:relative;
   min-height:max(560px, calc(100vh - 210px));
 }
 .binder-tabs{
   display:flex;
-  flex-direction:column;
-  gap:5px;
-  padding-top:12px;
+  flex-direction:row;
+  align-items:flex-end;
+  gap:4px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:4px 10px 0;
+  margin-bottom:-1px;
+  flex-wrap:nowrap;
   position:relative;
   z-index:2;
 }
+.binder-tabs::-webkit-scrollbar{display:none}
 .binder-tab{
   position:relative;
+  flex:0 0 auto;
+  white-space:nowrap;
   border:1px solid #dcdcdc;
-  border-right:0;
-  border-radius:10px 0 0 10px;
+  border-bottom:0;
+  border-radius:10px 10px 0 0;
   background:#ececec;
   color:#555;
-  padding:12px 4px;
-  font-size:11.5px;
+  padding:9px 13px 8px;
+  font-size:12.5px;
   font-weight:700;
-  text-align:center;
-  line-height:1.25;
-  margin-right:-1px;
+  line-height:1.2;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
   transition:background .15s,color .15s;
 }
 .binder-tab:hover{background:#f4f4f4;color:#222}
@@ -672,30 +683,187 @@ button{cursor:pointer}
   background:#fff;
   color:#111;
   border-color:#d4d4d4;
-  border-right:1px solid #fff;
-  padding-right:6px;
-  box-shadow:-2px 2px 6px rgba(0,0,0,.04);
+  border-bottom:1px solid #fff;
+  padding-bottom:9px;
+  box-shadow:0 -2px 6px rgba(0,0,0,.04);
   z-index:3;
 }
 .binder-tab .tab-count{
-  display:block;
-  font-size:9.5px;
+  font-size:10.5px;
   font-weight:600;
   color:#888;
-  margin-top:2px;
 }
-.binder-tab.active .tab-count{color:#555}
+.binder-tab.active .tab-count{
+  color:#555;
+}
 .binder-sheet{
   background:#fff;
   border:1px solid #d4d4d4;
   border-radius:14px;
   border-top-left-radius:10px;
   padding:16px 14px;
-  min-height:max(560px, calc(100vh - 210px));
+  min-height:max(520px, calc(100vh - 260px));
   position:relative;
   z-index:1;
   min-width:0;
-  overflow:hidden;
+  overflow:visible;
+}
+.lib-group-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:2px 0 8px;
+  margin-bottom:6px;
+  border-bottom:1px solid #efefef;
+}
+.lib-group-bar::-webkit-scrollbar{display:none}
+.group-chip{
+  flex:0 0 auto;
+  white-space:nowrap;
+  border:1px solid #e0e0e0;
+  background:#f7f7f7;
+  color:#444;
+  border-radius:8px;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.group-chip:hover{background:#ededed;color:#111}
+.group-chip.active{
+  background:#222;
+  color:#fff;
+  border-color:#222;
+}
+.group-chip .grp-count{
+  font-size:10.5px;
+  opacity:.72;
+  font-weight:600;
+}
+.group-chip-add{
+  flex:0 0 auto;
+  white-space:nowrap;
+  border:1px solid #d4d4d4;
+  background:#fff;
+  color:#444;
+  border-radius:8px;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:600;
+}
+.group-chip-add:hover{border-color:#555;color:#111;background:#fafafa}
+.lib-group-actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:#f7f7f7;
+  border:1px solid #e8e8e8;
+  border-radius:9px;
+  padding:6px 10px;
+  margin-bottom:10px;
+  font-size:12px;
+  color:#555;
+}
+.lib-search-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:12px;
+}
+.lib-search-row .input{
+  flex:1;
+  padding:8px 11px;
+  font-size:13.5px;
+  border-radius:10px;
+  background:#fafafa;
+}
+.lib-search-row .input:focus{background:#fff}
+.lib-item-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:4px 0 6px;
+}
+.lib-meta-pill{
+  font-size:11px;
+  line-height:1.3;
+  color:#555;
+  background:#efefef;
+  border:1px solid #e4e4e4;
+  border-radius:6px;
+  padding:2px 7px;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.lib-meta-pill.grp{
+  background:#222;
+  color:#fff;
+  border-color:#222;
+}
+.lib-editor.inline-mode{
+  border-color:#222;
+  background:#f4f4f4;
+  box-shadow:0 4px 16px rgba(0,0,0,.07);
+  margin:0 0 10px;
+}
+.preset-item-main{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+  flex:1;
+}
+.preset-item-title{
+  font-weight:600;
+  word-break:break-word;
+}
+.preset-item-sub{
+  font-size:11.5px;
+  opacity:.72;
+  word-break:break-word;
+}
+.group-del-check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#f7f7f7;
+  border:1px solid #e4e4e4;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:16px;
+  font-size:13.5px;
+  color:#333;
+  cursor:pointer;
+}
+.group-del-check input{
+  accent-color:#b42318;
+  width:16px;
+  height:16px;
+  flex:none;
+}
+.group-action-stack{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-bottom:14px;
+}
+.group-action-stack .secondary,
+.group-action-stack .danger{
+  width:100%;
+  justify-content:center;
 }
 .lib-item{
   border:1px solid #e6e6e6;
@@ -1006,9 +1174,9 @@ button{cursor:pointer}
   .grid3{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .preview{min-height:240px}
   .decision-actions{grid-template-columns:1fr}
-  .binder-layout{grid-template-columns:46px minmax(0, 1fr);min-height:max(520px, calc(100vh - 180px))}
-  .binder-tab{font-size:10.5px;padding:10px 3px}
-  .binder-sheet{padding:12px 10px;min-height:max(520px, calc(100vh - 180px))}
+  .binder-layout{min-height:max(520px, calc(100vh - 180px))}
+  .binder-tab{font-size:12.5px;padding:7px 12px}
+  .binder-sheet{padding:13px 11px;min-height:max(480px, calc(100vh - 230px))}
 }
 </style>
 </head>
@@ -1390,12 +1558,12 @@ button{cursor:pointer}
 
     <div class="binder-layout">
       <div class="binder-tabs" id="binderTabs">
-        <button type="button" class="binder-tab active" data-lib="gpt_prompt">GPT<br>提示词<span class="tab-count" id="cnt_gpt_prompt">0</span></button>
-        <button type="button" class="binder-tab" data-lib="novel_prompt">Novel<br>提示词<span class="tab-count" id="cnt_novel_prompt">0</span></button>
+        <button type="button" class="binder-tab active" data-lib="gpt_prompt">GPT 提示词<span class="tab-count" id="cnt_gpt_prompt">0</span></button>
+        <button type="button" class="binder-tab" data-lib="novel_prompt">Novel 提示词<span class="tab-count" id="cnt_novel_prompt">0</span></button>
         <button type="button" class="binder-tab" data-lib="artist">画师串<span class="tab-count" id="cnt_artist">0</span></button>
         <button type="button" class="binder-tab" data-lib="pose">姿势<span class="tab-count" id="cnt_pose">0</span></button>
         <button type="button" class="binder-tab" data-lib="persona">人设<span class="tab-count" id="cnt_persona">0</span></button>
-        <button type="button" class="binder-tab" data-lib="history">历史<br>生图<span class="tab-count" id="cnt_history">0</span></button>
+        <button type="button" class="binder-tab" data-lib="history">历史生图<span class="tab-count" id="cnt_history">0</span></button>
       </div>
 
       <div class="binder-sheet">
@@ -1414,22 +1582,50 @@ button{cursor:pointer}
           <input type="file" id="libImportFile" accept=".docx,.txt,.md,.text,.json,application/json" multiple class="hidden">
         </div>
         <div class="lib-sheet-desc" id="libSheetDesc">仅在 GPT 生图板块中显示与调用，与 Novel 提示词不互通。</div>
+
+        <!-- Independent Groups Bar (长按分组可重命名/删除) -->
+        <div class="lib-group-bar" id="libGroupBar"></div>
+
+        <!-- Library Search -->
+        <div class="lib-search-row" id="libSearchRow">
+          <input type="search" class="input" id="libSearchInput" placeholder="搜索名称、作者、关键词或内容……" autocomplete="off">
+        </div>
+
         <div class="hist-batch-bar hidden" id="histBatchBar">
           <div class="actions" style="gap:6px">
             <button type="button" class="secondary btn-sm" id="histSelectAllBtn">全选</button>
             <span class="subtle" id="histSelectedCount">已选 0 张</span>
           </div>
-          <div class="actions" style="gap:6px">
+          <div class="actions" style="gap:6px;flex-wrap:wrap">
+            <select class="select hidden" id="histBatchGroupSelect" style="width:auto;padding:5px 8px;font-size:12px;border-radius:8px"></select>
+            <button type="button" class="secondary btn-sm hidden" id="histBatchMoveBtn">移至分组</button>
             <button type="button" class="danger btn-sm" id="histBatchDeleteBtn">删除所选</button>
             <button type="button" class="secondary btn-sm" id="histBatchCancelBtn">取消</button>
           </div>
         </div>
 
-        <!-- Editor -->
+        <!-- Editor Home (holds editor when creating new item or parked) -->
+        <div id="libEditorHome">
         <div class="lib-editor hidden" id="libEditor">
-          <div class="field" style="margin-bottom:12px">
-            <label>方案名称</label>
-            <input class="input" id="libItemName" placeholder="给这个方案起个名字……">
+          <div class="grid2" style="margin-bottom:12px;gap:10px">
+            <div class="field" style="margin-bottom:0">
+              <label>方案名称</label>
+              <input class="input" id="libItemName" placeholder="给这个方案起个名字……">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>所属分组</label>
+              <select class="select" id="libItemGroup"></select>
+            </div>
+          </div>
+          <div class="grid2" style="margin-bottom:12px;gap:10px">
+            <div class="field" style="margin-bottom:0">
+              <label>作者 <span>仅用于搜索，不读入</span></label>
+              <input class="input" id="libItemAuthor" placeholder="可选：原作者 / 来源">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>搜索关键词 <span>仅用于搜索，不读入</span></label>
+              <input class="input" id="libItemKeywords" placeholder="可选：如 古风, 逆光, 双人">
+            </div>
           </div>
           <div class="field" style="margin-bottom:12px">
             <label id="libContentLabel">正面提示词内容</label>
@@ -1465,6 +1661,7 @@ button{cursor:pointer}
             <button type="button" class="secondary btn-sm" id="libCancelBtn">取消</button>
           </div>
         </div>
+        </div>
 
         <div id="libList"></div>
       </div>
@@ -1482,6 +1679,50 @@ button{cursor:pointer}
     <div class="actions" style="justify-content:flex-end">
       <button type="button" class="secondary btn-sm" id="confirmCancel">取消</button>
       <button type="button" class="primary btn-sm" id="confirmOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Group Create / Rename Modal -->
+<div class="modalback" id="groupModal">
+  <div class="modal">
+    <h3 id="groupModalTitle">新建分组</h3>
+    <div class="field" style="margin-bottom:16px">
+      <input class="input" id="groupModalInput" placeholder="输入分组名称……" maxlength="32">
+    </div>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="secondary btn-sm" id="groupModalCancel">取消</button>
+      <button type="button" class="primary btn-sm" id="groupModalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Group Long-Press Action Modal -->
+<div class="modalback" id="groupActionModal">
+  <div class="modal">
+    <h3 id="groupActionTitle">管理分组</h3>
+    <div class="group-action-stack">
+      <button type="button" class="secondary" id="groupActionRenameBtn">重命名分组</button>
+      <button type="button" class="danger" id="groupActionDeleteBtn">删除分组</button>
+    </div>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="secondary btn-sm" id="groupActionCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Group Modal with option to also delete items -->
+<div class="modalback" id="deleteGroupModal">
+  <div class="modal">
+    <h3 id="deleteGroupTitle">删除分组</h3>
+    <p id="deleteGroupMsg" style="margin-bottom:12px">确定删除该分组吗？</p>
+    <label class="group-del-check">
+      <input type="checkbox" id="deleteGroupWithItems">
+      <span>同时删除该分组内的全部文件（不勾选则放入“默认分组”）</span>
+    </label>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="secondary btn-sm" id="deleteGroupCancel">取消</button>
+      <button type="button" class="danger btn-sm" id="deleteGroupOk">确认删除</button>
     </div>
   </div>
 </div>
@@ -1548,6 +1789,7 @@ button{cursor:pointer}
 const $=id=>document.getElementById(id);
 const storeKey='imageStudio_v1';
 
+const allLibTabKeys=['gpt_prompt','novel_prompt','artist','pose','persona','history'];
 const defaultState=()=>({
   tab:'gpt',
   personas:[],
@@ -1556,7 +1798,8 @@ const defaultState=()=>({
   settings:{},
   apiProfiles:{gpt:[],novel:[]},
   activeApiProfile:{gpt:'',novel:''},
-  library:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]}
+  library:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]},
+  libraryGroups:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[],history:[]}
 });
 
 let state=defaultState();
@@ -1576,6 +1819,9 @@ let editingNaiProfileId=null;
 let modelPickerProvider='gpt';
 let histBatchMode=false;
 let histSelected=new Set();
+let activeGroupByTab={gpt_prompt:'__all__',novel_prompt:'__all__',artist:'__all__',pose:'__all__',persona:'__all__',history:'__all__'};
+let groupModalMode='create';
+let groupModalTargetId='';
 
 const libMeta={
   gpt_prompt:{title:'GPT 提示词方案',desc:'仅在 GPT 生图板块中显示与调用，与 Novel 提示词不互通。',label:'GPT 正面提示词内容',placeholder:'描述画面、构图、光线、质感……'},
@@ -1611,6 +1857,8 @@ function hydrateState(raw){
   if(!state.activeApiProfile||typeof state.activeApiProfile!=='object')state.activeApiProfile={gpt:'',novel:''};
   if(!state.library||typeof state.library!=='object')state.library={gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]};
   ['gpt_prompt','novel_prompt','artist','pose','persona'].forEach(k=>{if(!Array.isArray(state.library[k]))state.library[k]=[]});
+  if(!state.libraryGroups||typeof state.libraryGroups!=='object')state.libraryGroups={};
+  allLibTabKeys.forEach(k=>{if(!Array.isArray(state.libraryGroups[k]))state.libraryGroups[k]=[]});
 
   // Migrate legacy single settings if profiles are empty
   const s=state.settings||{};
@@ -2072,7 +2320,7 @@ function renderPresetPickerList(){
   if(!_presetPickerCfg)return;
   const list=state.library[_presetPickerCfg.libKey]||[];
   const q=$('presetSearchInput').value.trim().toLowerCase();
-  const filtered=q?list.filter(it=>(it.name||'').toLowerCase().includes(q)||(it.content||'').toLowerCase().includes(q)):list;
+  const filtered=q?list.filter(it=>[it.name,it.author,it.keywords,it.content,it.negative].some(v=>String(v||'').toLowerCase().includes(q))):list;
   const box=$('presetPickerList');
   if(!list.length){
     box.innerHTML='<div class="hint" style="text-align:center;padding:24px 8px">当前分类还没有保存的方案，请先到右上角文件夹中添加。</div>';
@@ -2083,7 +2331,12 @@ function renderPresetPickerList(){
     return;
   }
   const curId=_presetPickerCfg.labelEl?.dataset.selectedId||'';
-  box.innerHTML=filtered.map(it=>`<button type="button" class="model-picker-item ${it.id===curId?'active':''}" data-pick-preset="${esc(it.id)}"><span>${esc(it.name||'未命名方案')}</span>${it.id===curId?'<span>✓</span>':''}</button>`).join('');
+  box.innerHTML=filtered.map(it=>{
+    const subs=[];
+    if(it.author)subs.push('作者：'+esc(it.author));
+    if(it.keywords)subs.push('关键词：'+esc(it.keywords));
+    return `<button type="button" class="model-picker-item ${it.id===curId?'active':''}" data-pick-preset="${esc(it.id)}"><span class="preset-item-main"><span class="preset-item-title">${esc(it.name||'未命名方案')}</span>${subs.length?`<span class="preset-item-sub">${subs.join(' · ')}</span>`:''}</span>${it.id===curId?'<span>✓</span>':''}</button>`;
+  }).join('');
 }
 
 function openPresetPicker(cfg){
@@ -2168,7 +2421,224 @@ $('personaLibSelectBtn').onclick=()=>openPresetPicker({
   }
 });
 
+function parkLibEditor(){
+  const ed=$('libEditor');
+  const home=$('libEditorHome');
+  if(ed&&home&&ed.parentNode!==home){
+    home.appendChild(ed);
+  }
+  if(ed)ed.classList.remove('inline-mode');
+}
+
+function getTabGroups(tab){
+  if(!state.libraryGroups||typeof state.libraryGroups!=='object')state.libraryGroups={};
+  if(!Array.isArray(state.libraryGroups[tab]))state.libraryGroups[tab]=[];
+  return state.libraryGroups[tab];
+}
+
+function syncLibGroupSelect(selectedId){
+  const sel=$('libItemGroup');
+  if(!sel)return;
+  const groups=getTabGroups(activeLibTab);
+  const valid=selectedId&&groups.some(g=>g.id===selectedId)?selectedId:'';
+  sel.innerHTML='<option value="">默认分组</option>'+groups.map(g=>`<option value="${esc(g.id)}" ${g.id===valid?'selected':''}>${esc(g.name)}</option>`).join('');
+  sel.value=valid;
+}
+
+function renderGroupBar(items){
+  const groups=getTabGroups(activeLibTab);
+  const validIds=new Set(groups.map(g=>g.id));
+  let cur=activeGroupByTab[activeLibTab]||'__all__';
+  if(cur!=='__all__'&&cur!=='__ungrouped__'&&!validIds.has(cur)){
+    cur='__all__';
+    activeGroupByTab[activeLibTab]=cur;
+  }
+  const counts={};
+  let ungrouped=0;
+  items.forEach(it=>{
+    const gid=it.groupId&&validIds.has(it.groupId)?it.groupId:'';
+    if(!gid)ungrouped++;
+    else counts[gid]=(counts[gid]||0)+1;
+  });
+  let html=`<button type="button" class="group-chip ${cur==='__all__'?'active':''}" data-lib-group="__all__">全部<span class="grp-count">${items.length}</span></button>`;
+  html+=`<button type="button" class="group-chip ${cur==='__ungrouped__'?'active':''}" data-lib-group="__ungrouped__">默认分组<span class="grp-count">${ungrouped}</span></button>`;
+  groups.forEach(g=>{
+    html+=`<button type="button" class="group-chip ${cur===g.id?'active':''}" data-lib-group="${esc(g.id)}" data-custom-group="1">${esc(g.name)}<span class="grp-count">${counts[g.id]||0}</span></button>`;
+  });
+  html+=`<button type="button" class="group-chip-add" id="libAddGroupBtn">＋ 分组</button>`;
+  $('libGroupBar').innerHTML=html;
+}
+
+function openGroupModal(mode,groupId=''){
+  groupModalMode=mode;
+  groupModalTargetId=groupId;
+  const groups=getTabGroups(activeLibTab);
+  const existing=groupId?groups.find(g=>g.id===groupId):null;
+  $('groupModalTitle').textContent=mode==='rename'?'重命名分组':'新建分组';
+  $('groupModalInput').value=mode==='rename'?(existing?.name||''):'';
+  $('groupModal').classList.add('show');
+  setTimeout(()=>$('groupModalInput').focus(),60);
+}
+$('groupModalCancel').onclick=()=>$('groupModal').classList.remove('show');
+$('groupModal').addEventListener('click',e=>{if(e.target===$('groupModal'))$('groupModal').classList.remove('show')});
+function submitGroupModal(){
+  const name=$('groupModalInput').value.trim();
+  if(!name){toast('请输入分组名称');return}
+  const groups=getTabGroups(activeLibTab);
+  if(groupModalMode==='rename'){
+    const g=groups.find(x=>x.id===groupModalTargetId);
+    if(g)g.name=name;
+    toast(`已重命名为“${name}”`);
+  }else{
+    const id=uid('grp');
+    groups.push({id,name});
+    activeGroupByTab[activeLibTab]=id;
+    toast(`已创建分组“${name}”`);
+  }
+  $('groupModal').classList.remove('show');
+  persist();
+  renderLibraryView();
+}
+$('groupModalOk').onclick=submitGroupModal;
+$('groupModalInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitGroupModal();}});
+
+let _grpActionTargetId='';
+let _grpPressTimer=null;
+let _grpPressStartX=0;
+let _grpPressStartY=0;
+let _grpLongPressed=false;
+
+function openGroupActionModal(groupId){
+  const groups=getTabGroups(activeLibTab);
+  const g=groups.find(x=>x.id===groupId);
+  if(!g)return;
+  _grpActionTargetId=groupId;
+  $('groupActionTitle').textContent=`分组：${g.name}`;
+  $('groupActionModal').classList.add('show');
+}
+$('groupActionCancel').onclick=()=>$('groupActionModal').classList.remove('show');
+$('groupActionModal').addEventListener('click',e=>{if(e.target===$('groupActionModal'))$('groupActionModal').classList.remove('show')});
+$('groupActionRenameBtn').onclick=()=>{
+  const id=_grpActionTargetId;
+  $('groupActionModal').classList.remove('show');
+  if(id)openGroupModal('rename',id);
+};
+$('groupActionDeleteBtn').onclick=()=>{
+  const id=_grpActionTargetId;
+  const groups=getTabGroups(activeLibTab);
+  const g=groups.find(x=>x.id===id);
+  $('groupActionModal').classList.remove('show');
+  if(!g)return;
+  const items=activeLibTab==='history'?(state.history||[]):(state.library[activeLibTab]||[]);
+  const itemCount=items.filter(it=>it.groupId===id).length;
+  $('deleteGroupTitle').textContent=`删除分组“${g.name}”`;
+  $('deleteGroupMsg').textContent=itemCount?`该分组内共有 ${itemCount} 项内容。请选择删除方式：`:'该分组目前为空，确定删除吗？';
+  $('deleteGroupWithItems').checked=false;
+  $('deleteGroupModal').classList.add('show');
+};
+
+$('deleteGroupCancel').onclick=()=>$('deleteGroupModal').classList.remove('show');
+$('deleteGroupModal').addEventListener('click',e=>{if(e.target===$('deleteGroupModal'))$('deleteGroupModal').classList.remove('show')});
+$('deleteGroupOk').onclick=()=>{
+  const id=_grpActionTargetId;
+  const withItems=$('deleteGroupWithItems').checked;
+  const groups=getTabGroups(activeLibTab);
+  const g=groups.find(x=>x.id===id);
+  $('deleteGroupModal').classList.remove('show');
+  if(!g)return;
+  state.libraryGroups[activeLibTab]=groups.filter(x=>x.id!==id);
+  if(activeLibTab==='history'){
+    if(withItems){
+      state.history=(state.history||[]).filter(it=>it.groupId!==id);
+    }else{
+      (state.history||[]).forEach(it=>{if(it.groupId===id)it.groupId='';});
+    }
+    histSelected.clear();
+  }else{
+    const list=state.library[activeLibTab]||[];
+    if(withItems){
+      state.library[activeLibTab]=list.filter(it=>it.groupId!==id);
+      if(editingLibId&&!state.library[activeLibTab].some(it=>it.id===editingLibId)){
+        parkLibEditor();$('libEditor').classList.add('hidden');editingLibId=null;
+      }
+      syncPresetDropdowns();
+    }else{
+      list.forEach(it=>{if(it.groupId===id)it.groupId='';});
+    }
+  }
+  if(activeGroupByTab[activeLibTab]===id)activeGroupByTab[activeLibTab]='__all__';
+  persist();
+  renderLibraryView();
+  toast(withItems?`已删除分组“${g.name}”及其中文件`:`已删除分组“${g.name}”，文件已移至默认分组`);
+};
+
+function clearGrpPress(){
+  if(_grpPressTimer){clearTimeout(_grpPressTimer);_grpPressTimer=null;}
+}
+
+$('libGroupBar').addEventListener('pointerdown',e=>{
+  const chip=e.target.closest('[data-custom-group="1"]');
+  if(!chip)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  _grpLongPressed=false;
+  _grpPressStartX=e.clientX;
+  _grpPressStartY=e.clientY;
+  clearGrpPress();
+  const gid=chip.dataset.libGroup;
+  _grpPressTimer=setTimeout(()=>{
+    _grpLongPressed=true;
+    _grpPressTimer=null;
+    if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}
+    openGroupActionModal(gid);
+  },500);
+});
+$('libGroupBar').addEventListener('pointermove',e=>{
+  if(!_grpPressTimer)return;
+  if(Math.abs(e.clientX-_grpPressStartX)>8||Math.abs(e.clientY-_grpPressStartY)>8){
+    clearGrpPress();
+  }
+});
+$('libGroupBar').addEventListener('pointerup',clearGrpPress);
+$('libGroupBar').addEventListener('pointercancel',clearGrpPress);
+$('libGroupBar').addEventListener('contextmenu',e=>{
+  const chip=e.target.closest('[data-custom-group="1"]');
+  if(!chip)return;
+  e.preventDefault();
+  clearGrpPress();
+  openGroupActionModal(chip.dataset.libGroup);
+});
+
+$('libGroupBar').addEventListener('click',e=>{
+  if(_grpLongPressed){_grpLongPressed=false;e.preventDefault();return;}
+  if(e.target.closest('#libAddGroupBtn')){
+    openGroupModal('create');
+    return;
+  }
+  const chip=e.target.closest('[data-lib-group]');
+  if(!chip)return;
+  const gid=chip.dataset.libGroup;
+  activeGroupByTab[activeLibTab]=gid;
+  parkLibEditor();
+  $('libEditor').classList.add('hidden');
+  editingLibId=null;
+  editingPoseImages=[];
+  histSelected.clear();
+  renderLibraryView();
+  chip.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+});
+
+$('libSearchInput').addEventListener('input',()=>{
+  if(editingLibId){
+    parkLibEditor();
+    $('libEditor').classList.add('hidden');
+    editingLibId=null;
+    editingPoseImages=[];
+  }
+  renderLibraryView();
+});
+
 function renderLibraryView(){
+  parkLibEditor();
   updateLibCounts();
   document.querySelectorAll('.binder-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.lib===activeLibTab));
   const meta=libMeta[activeLibTab];
@@ -2181,6 +2651,7 @@ function renderLibraryView(){
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   $('libImportBtn').classList.toggle('hidden',isHistoryTab);
   $('libNewBtn').classList.toggle('hidden',isHistoryTab);
+  $('libSearchRow').classList.toggle('hidden',isHistoryTab);
   $('histBatchToggleBtn').classList.toggle('hidden',!isHistoryTab);
   $('histBatchBar').classList.toggle('hidden',!(isHistoryTab&&histBatchMode));
   $('libNegativeField').classList.toggle('hidden',!isPromptPair);
@@ -2188,21 +2659,43 @@ function renderLibraryView(){
   $('libPersonaFileField').classList.toggle('hidden',activeLibTab!=='persona');
   const refSpan=$('libPoseImagesField').querySelector('label span');
   if(refSpan)refSpan.textContent=activeLibTab==='persona'?'可多选上传，选择人设方案时会一并读入':'可多选上传，选择方案时不会一起读取';
+
+  const groups=getTabGroups(activeLibTab);
+  const validGroupIds=new Set(groups.map(g=>g.id));
+  const groupNameMap=Object.fromEntries(groups.map(g=>[g.id,g.name]));
+
   if(isHistoryTab){
     $('libEditor').classList.add('hidden');
-    const hist=state.history||[];
+    const allHist=state.history||[];
+    renderGroupBar(allHist);
+    const activeGrp=activeGroupByTab.history||'__all__';
+    const histBatchGrpSel=$('histBatchGroupSelect');
+    const histBatchMoveBtn=$('histBatchMoveBtn');
+    const showMove=groups.length>0;
+    histBatchGrpSel.classList.toggle('hidden',!showMove);
+    histBatchMoveBtn.classList.toggle('hidden',!showMove);
+    if(showMove){
+      histBatchGrpSel.innerHTML='<option value="">默认分组</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+    }
     $('histBatchToggleBtn').textContent=histBatchMode?'退出管理':'批量管理';
     $('histSelectedCount').textContent=`已选 ${histSelected.size} 张`;
     $('histBatchDeleteBtn').disabled=histSelected.size===0;
-    if(!hist.length){
-      $('libList').innerHTML='<div class="hint" style="padding:36px 4px;text-align:center">暂无历史生图记录，去工作台生成一张吧。</div>';
+    histBatchMoveBtn.disabled=histSelected.size===0;
+    const filteredHist=allHist.map((h,idx)=>({h,idx})).filter(({h})=>{
+      const gid=h.groupId&&validGroupIds.has(h.groupId)?h.groupId:'';
+      if(activeGrp==='__ungrouped__')return !gid;
+      if(activeGrp!=='__all__')return gid===activeGrp;
+      return true;
+    });
+    if(!filteredHist.length){
+      $('libList').innerHTML=`<div class="hint" style="padding:36px 4px;text-align:center">${allHist.length?'当前分组下暂无图片。':'暂无历史生图记录，去工作台生成一张吧。'}</div>`;
       return;
     }
-    $('libList').innerHTML='<div class="hist-lib-grid">'+hist.map((h,i)=>{
-      const picked=histSelected.has(i);
-      return `<div class="hist-lib-item ${picked?'picked':''}" data-hist-idx="${i}">
-        <img src="${h.url}" data-hist-tap="${i}" alt="历史生图">
-        ${histBatchMode?`<span class="hist-lib-check">${picked?'✓':''}</span>`:`<button type="button" class="hist-lib-del" data-hist-del="${i}" aria-label="删除">×</button>`}
+    $('libList').innerHTML='<div class="hist-lib-grid">'+filteredHist.map(({h,idx})=>{
+      const picked=histSelected.has(idx);
+      return `<div class="hist-lib-item ${picked?'picked':''}" data-hist-idx="${idx}">
+        <img src="${h.url}" data-hist-tap="${idx}" alt="历史生图">
+        ${histBatchMode?`<span class="hist-lib-check">${picked?'✓':''}</span>`:`<button type="button" class="hist-lib-del" data-hist-del="${idx}" aria-label="删除">×</button>`}
         <span class="hist-lib-tag">${esc((h.tab||'IMG').toUpperCase())}</span>
       </div>`;
     }).join('')+'</div>';
@@ -2210,13 +2703,42 @@ function renderLibraryView(){
   }
 
   const fullList=state.library[activeLibTab]||[];
-  const list=editingLibId?fullList.filter(it=>it.id!==editingLibId):fullList;
+  renderGroupBar(fullList);
+  const activeGrp=activeGroupByTab[activeLibTab]||'__all__';
+  const q=($('libSearchInput')?.value||'').trim().toLowerCase();
+  const list=fullList.filter(it=>{
+    const gid=it.groupId&&validGroupIds.has(it.groupId)?it.groupId:'';
+    if(activeGrp==='__ungrouped__'&&gid)return false;
+    if(activeGrp!=='__all__'&&activeGrp!=='__ungrouped__'&&gid!==activeGrp)return false;
+    if(q){
+      const hit=[it.name,it.author,it.keywords,it.content,it.negative].some(v=>String(v||'').toLowerCase().includes(q));
+      if(!hit)return false;
+    }
+    return true;
+  });
+
   if(!list.length){
-    $('libList').innerHTML=editingLibId?'':'<div class="hint" style="padding:24px 4px;text-align:center">暂无已保存的方案，点击右上角“＋ 新增”开始创建。</div>';
+    $('libList').innerHTML=`<div class="hint" style="padding:24px 4px;text-align:center">${q?'没有找到匹配的方案，试试其他作者或关键词。':(fullList.length?'当前分组暂无方案，可点击右上角“＋ 新增”或编辑其他方案移入此分组。':'暂无已保存的方案，点击右上角“＋ 新增”开始创建。')}</div>`;
     return;
   }
-  $('libList').innerHTML=list.map(it=>`
-    <div class="lib-item">
+
+  $('libList').innerHTML=list.map(it=>{
+    if(editingLibId&&it.id===editingLibId){
+      return `<div data-inline-editor-slot="${esc(it.id)}"></div>`;
+    }
+    const metaPills=[];
+    const gid=it.groupId&&validGroupIds.has(it.groupId)?it.groupId:'';
+    if(activeGrp==='__all__'&&gid&&groupNameMap[gid]){
+      metaPills.push(`<span class="lib-meta-pill grp">${esc(groupNameMap[gid])}</span>`);
+    }
+    if(it.author){
+      metaPills.push(`<span class="lib-meta-pill">作者：${esc(it.author)}</span>`);
+    }
+    if(it.keywords){
+      metaPills.push(`<span class="lib-meta-pill">关键词：${esc(it.keywords)}</span>`);
+    }
+    return `
+    <div class="lib-item" data-lib-item="${esc(it.id)}">
       <div class="lib-item-head">
         <div class="lib-item-title">${esc(it.name||'未命名方案')}${activeLibTab==='persona'&&it.faceLock?'<span class="facelock-badge">锁脸</span>':''}</div>
         <div class="actions">
@@ -2224,22 +2746,36 @@ function renderLibraryView(){
           <button type="button" class="danger btn-sm" data-lib-del="${esc(it.id)}">删除</button>
         </div>
       </div>
+      ${metaPills.length?`<div class="lib-item-meta">${metaPills.join('')}</div>`:''}
       <div class="lib-item-preview">${isPromptPair?'正：':''}${esc(it.content||'（无正面内容）')}</div>
       ${isPromptPair&&it.negative?`<div class="lib-item-preview" style="color:#888;margin-top:3px">反：${esc(it.negative)}</div>`:''}
       ${hasRefImages&&Array.isArray(it.images)&&it.images.length?`<div class="lib-mini-thumbs">${it.images.map(src=>`<img src="${src}" data-zoom="${src}" alt="参考例图">`).join('')}</div>`:''}
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
+
+  if(editingLibId){
+    const slot=$('libList').querySelector(`[data-inline-editor-slot="${CSS.escape(editingLibId)}"]`);
+    if(slot){
+      const ed=$('libEditor');
+      ed.classList.add('inline-mode');
+      ed.classList.remove('hidden');
+      slot.appendChild(ed);
+    }
+  }
 }
 
 $('binderTabs').addEventListener('click',e=>{
   const btn=e.target.closest('.binder-tab');
   if(!btn)return;
   activeLibTab=btn.dataset.lib;
+  parkLibEditor();
   $('libEditor').classList.add('hidden');
   editingLibId=null;
   editingPoseImages=[];
+  $('libSearchInput').value='';
   if(activeLibTab!=='history'){histBatchMode=false;histSelected.clear();}
   renderLibraryView();
+  btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
 });
 
 function renderPoseImgGrid(){
@@ -2252,18 +2788,32 @@ function renderPoseImgGrid(){
 }
 
 $('libNewBtn').onclick=()=>{
+  parkLibEditor();
   editingLibId=null;
   editingPoseImages=[];
   $('libItemName').value='';
+  $('libItemAuthor').value='';
+  $('libItemKeywords').value='';
   $('libItemContent').value='';
   $('libItemNegative').value='';
   $('libPersonaFaceLock').checked=false;
+  const activeGrp=activeGroupByTab[activeLibTab]||'__all__';
+  syncLibGroupSelect((activeGrp!=='__all__'&&activeGrp!=='__ungrouped__')?activeGrp:'');
   renderPoseImgGrid();
-  $('libEditor').classList.remove('hidden');
   renderLibraryView();
-  $('libItemName').focus();
+  $('libEditor').classList.remove('inline-mode');
+  $('libEditor').classList.remove('hidden');
+  $('libItemName').focus({preventScroll:true});
 };
-$('libCancelBtn').onclick=()=>{$('libEditor').classList.add('hidden');editingLibId=null;editingPoseImages=[];renderLibraryView()};
+$('libCancelBtn').onclick=()=>{
+  const savedScroll=window.scrollY;
+  parkLibEditor();
+  $('libEditor').classList.add('hidden');
+  editingLibId=null;
+  editingPoseImages=[];
+  renderLibraryView();
+  window.scrollTo({top:savedScroll,behavior:'instant'});
+};
 
 $('libImportBtn').onclick=()=>$('libImportFile').click();
 $('libImportFile').onchange=async e=>{
@@ -2276,6 +2826,17 @@ $('libImportFile').onchange=async e=>{
     try{
       if(ext==='json'){
         const data=JSON.parse(await f.text());
+        if(data?.libraryGroups&&typeof data.libraryGroups==='object'){
+          allLibTabKeys.forEach(k=>{
+            const srcGrps=data.libraryGroups[k];
+            if(!Array.isArray(srcGrps))return;
+            const dst=getTabGroups(k);
+            const gIds=new Set(dst.map(g=>g.id));
+            srcGrps.forEach(g=>{
+              if(g&&g.id&&g.name&&!gIds.has(g.id)){dst.push({id:String(g.id),name:String(g.name)});gIds.add(g.id);}
+            });
+          });
+        }
         const srcLib=data?.library&&typeof data.library==='object'?data.library:(data?.gpt_prompt||data?.novel_prompt||data?.artist||data?.pose||data?.persona?data:null);
         if(srcLib){
           keys.forEach(k=>{
@@ -2286,7 +2847,7 @@ $('libImportFile').onchange=async e=>{
             arr.forEach(it=>{
               if(!it||typeof it!=='object')return;
               const id=it.id&&!existingIds.has(it.id)?it.id:uid('lib');
-              const item={id,name:String(it.name||'未命名方案'),content:String(it.content||'')};
+              const item={id,name:String(it.name||'未命名方案'),content:String(it.content||''),author:String(it.author||''),keywords:String(it.keywords||''),groupId:String(it.groupId||'')};
               if(k==='gpt_prompt'||k==='novel_prompt'||k==='artist')item.negative=String(it.negative||'');
               if(k==='pose'||k==='artist'||k==='persona')item.images=Array.isArray(it.images)?it.images.slice():[];
               if(k==='persona')item.faceLock=Boolean(it.faceLock);
@@ -2299,7 +2860,7 @@ $('libImportFile').onchange=async e=>{
           const target=state.library[activeLibTab];
           data.forEach(it=>{
             if(!it||typeof it!=='object')return;
-            const item={id:uid('lib'),name:String(it.name||'未命名方案'),content:String(it.content||'')};
+            const item={id:uid('lib'),name:String(it.name||'未命名方案'),content:String(it.content||''),author:String(it.author||''),keywords:String(it.keywords||''),groupId:String(it.groupId||'')};
             if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative=String(it.negative||'');
             if(activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona')item.images=Array.isArray(it.images)?it.images.slice():[];
             if(activeLibTab==='persona')item.faceLock=Boolean(it.faceLock);
@@ -2308,7 +2869,7 @@ $('libImportFile').onchange=async e=>{
           });
         }else if(data&&typeof data==='object'){
           const target=state.library[activeLibTab];
-          const item={id:uid('lib'),name:String(data.name||f.name.replace(/\.[^.]+$/,'')),content:String(data.content||data.prompt||JSON.stringify(data,null,2))};
+          const item={id:uid('lib'),name:String(data.name||f.name.replace(/\.[^.]+$/,'')),content:String(data.content||data.prompt||JSON.stringify(data,null,2)),author:String(data.author||''),keywords:String(data.keywords||''),groupId:String(data.groupId||'')};
           if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative=String(data.negative||'');
           if(activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona')item.images=Array.isArray(data.images)?data.images.slice():[];
           if(activeLibTab==='persona')item.faceLock=Boolean(data.faceLock);
@@ -2339,24 +2900,32 @@ $('libImportFile').onchange=async e=>{
 
 $('libSaveBtn').onclick=()=>{
   const name=$('libItemName').value.trim();
+  const author=$('libItemAuthor').value.trim();
+  const keywords=$('libItemKeywords').value.trim();
+  const groupId=$('libItemGroup').value||'';
   const content=$('libItemContent').value.trim();
   const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   const negative=isPromptPair?$('libItemNegative').value.trim():'';
   if(!name){toast('请填写方案名称');return}
   if(!content&&!negative&&(!hasRefImages||!editingPoseImages.length)){toast('请填写内容');return}
+  const savedScroll=window.scrollY;
+  const wasEditId=editingLibId;
   const list=state.library[activeLibTab];
   if(editingLibId){
     const item=list.find(x=>x.id===editingLibId);
     if(item){
       item.name=name;
+      item.author=author;
+      item.keywords=keywords;
+      item.groupId=groupId;
       item.content=content;
       if(isPromptPair)item.negative=negative;
       if(hasRefImages)item.images=editingPoseImages.slice();
       if(activeLibTab==='persona')item.faceLock=$('libPersonaFaceLock').checked;
     }
   }else{
-    const newItem={id:uid('lib'),name,content};
+    const newItem={id:uid('lib'),name,author,keywords,groupId,content};
     if(isPromptPair)newItem.negative=negative;
     if(hasRefImages)newItem.images=editingPoseImages.slice();
     if(activeLibTab==='persona')newItem.faceLock=$('libPersonaFaceLock').checked;
@@ -2364,10 +2933,14 @@ $('libSaveBtn').onclick=()=>{
   }
   persist();
   syncPresetDropdowns();
+  parkLibEditor();
   $('libEditor').classList.add('hidden');
   editingLibId=null;
   editingPoseImages=[];
   renderLibraryView();
+  if(wasEditId){
+    window.scrollTo({top:savedScroll,behavior:'instant'});
+  }
   toast('方案已保存');
 };
 
@@ -2382,10 +2955,25 @@ $('histBatchCancelBtn').onclick=()=>{
   renderLibraryView();
 };
 $('histSelectAllBtn').onclick=()=>{
-  const len=(state.history||[]).length;
-  if(histSelected.size===len)histSelected.clear();
-  else for(let i=0;i<len;i++)histSelected.add(i);
+  const grid=$('libList').querySelector('.hist-lib-grid');
+  const visibleIdxs=grid?[...grid.querySelectorAll('.hist-lib-item')].map(el=>Number(el.dataset.histIdx)):[];
+  const allPicked=visibleIdxs.length>0&&visibleIdxs.every(i=>histSelected.has(i));
+  if(allPicked)visibleIdxs.forEach(i=>histSelected.delete(i));
+  else visibleIdxs.forEach(i=>histSelected.add(i));
   renderLibraryView();
+};
+$('histBatchMoveBtn').onclick=()=>{
+  if(!histSelected.size)return;
+  const targetGid=$('histBatchGroupSelect').value||'';
+  let moved=0;
+  histSelected.forEach(idx=>{
+    if(state.history[idx]){state.history[idx].groupId=targetGid;moved++;}
+  });
+  histSelected.clear();
+  persist();
+  renderLibraryView();
+  const gName=targetGid?(getTabGroups('history').find(g=>g.id===targetGid)?.name||'分组'):'默认分组';
+  toast(`已将 ${moved} 张图片移至“${gName}”`);
 };
 function reindexHistGrid(){
   const grid=$('libList').querySelector('.hist-lib-grid');
@@ -2410,19 +2998,10 @@ $('histBatchDeleteBtn').onclick=()=>{
   const count=histSelected.size;
   const toDelete=new Set(histSelected);
   askConfirm('批量删除历史生图',`确定删除选中的 ${count} 张图片吗？删除后无法恢复。`,()=>{
-    const grid=$('libList').querySelector('.hist-lib-grid');
-    if(grid){
-      [...grid.querySelectorAll('.hist-lib-item')].forEach((el,i)=>{
-        if(toDelete.has(i))el.remove();
-      });
-    }
     state.history=(state.history||[]).filter((_,i)=>!toDelete.has(i));
     histSelected.clear();
-    updateLibCounts();
-    $('histSelectedCount').textContent='已选 0 张';
-    $('histBatchDeleteBtn').disabled=true;
-    reindexHistGrid();
     persist();
+    renderLibraryView();
     toast(`已删除 ${count} 张历史图片`);
   });
 };
@@ -2433,15 +3012,17 @@ $('libList').addEventListener('click',e=>{
     if(del!==undefined){
       const idx=Number(del);
       const card=e.target.closest('.hist-lib-item');
+      const savedScroll=window.scrollY;
       state.history.splice(idx,1);
+      persist();
       updateLibCounts();
-      if(card){
+      if(card&&(activeGroupByTab.history||'__all__')==='__all__'){
         card.classList.add('removing');
         setTimeout(()=>{card.remove();reindexHistGrid();},120);
       }else{
         renderLibraryView();
+        window.scrollTo({top:savedScroll,behavior:'instant'});
       }
-      persist();
       return;
     }
     const tap=e.target.dataset.histTap;
@@ -2459,6 +3040,7 @@ $('libList').addEventListener('click',e=>{
         }
         $('histSelectedCount').textContent=`已选 ${histSelected.size} 张`;
         $('histBatchDeleteBtn').disabled=histSelected.size===0;
+        $('histBatchMoveBtn').disabled=histSelected.size===0;
       }else{
         const h=state.history[idx];
         if(h){$('lightboxImg').src=h.url;$('lightboxModal').classList.add('show');}
@@ -2473,16 +3055,19 @@ $('libList').addEventListener('click',e=>{
   if(editId){
     const item=(state.library[activeLibTab]||[]).find(x=>x.id===editId);
     if(!item)return;
+    const savedScroll=window.scrollY;
     editingLibId=item.id;
     $('libItemName').value=item.name||'';
+    $('libItemAuthor').value=item.author||'';
+    $('libItemKeywords').value=item.keywords||'';
+    syncLibGroupSelect(item.groupId||'');
     $('libItemContent').value=item.content||'';
     $('libItemNegative').value=item.negative||'';
     $('libPersonaFaceLock').checked=Boolean(item.faceLock);
     editingPoseImages=Array.isArray(item.images)?item.images.slice():[];
     renderPoseImgGrid();
-    $('libEditor').classList.remove('hidden');
     renderLibraryView();
-    $('libItemName').focus();
+    window.scrollTo({top:savedScroll,behavior:'instant'});
     return;
   }
   const delId=e.target.dataset.libDel;
@@ -2491,10 +3076,13 @@ $('libList').addEventListener('click',e=>{
     const item=list.find(x=>x.id===delId);
     if(!item)return;
     askConfirm('删除方案',`确定删除“${item.name}”吗？`,()=>{
+      const savedScroll=window.scrollY;
       state.library[activeLibTab]=list.filter(x=>x.id!==delId);
+      if(editingLibId===delId){parkLibEditor();$('libEditor').classList.add('hidden');editingLibId=null;}
       persist();
       syncPresetDropdowns();
       renderLibraryView();
+      window.scrollTo({top:savedScroll,behavior:'instant'});
       toast('方案已删除');
     });
   }
@@ -3049,7 +3637,7 @@ $('importFile').onchange=async e=>{
   if(!f)return;
   try{
     const x=JSON.parse(await f.text());
-    state={...defaultState(),...x};
+    hydrateState(x);
     persist();
     renderHistory();
     renderPersonaCards();
