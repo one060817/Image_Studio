@@ -1779,6 +1779,16 @@ button{cursor:pointer}
 </div>
 
 <!-- Image Lightbox -->
+<div id="histViewer" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;color:#111;border-radius:14px;padding:14px;width:100%;max-width:460px;max-height:90vh;overflow:auto">
+    <img id="histViewImg" alt="历史图片" style="display:block;width:100%;max-height:55vh;object-fit:contain;margin-bottom:10px">
+    <div id="histViewInfo"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="secondary" id="histViewClose" style="flex:1">关闭</button>
+      <button type="button" class="primary" id="histViewSave" style="flex:1">保存到相册</button>
+    </div>
+  </div>
+</div>
 <div class="modalback" id="lightboxModal">
   <img class="lightbox-img" id="lightboxImg" src="" alt="例图预览">
 </div>
@@ -2550,6 +2560,7 @@ $('deleteGroupOk').onclick=()=>{
   state.libraryGroups[activeLibTab]=groups.filter(x=>x.id!==id);
   if(activeLibTab==='history'){
     if(withItems){
+      dropImages((state.history||[]).filter(it=>it.groupId===id));
       state.history=(state.history||[]).filter(it=>it.groupId!==id);
     }else{
       (state.history||[]).forEach(it=>{if(it.groupId===id)it.groupId='';});
@@ -2692,14 +2703,14 @@ function renderLibraryView(){
       $('libList').innerHTML=`<div class="hint" style="padding:36px 4px;text-align:center">${allHist.length?'当前分组下暂无图片。':'暂无历史生图记录，去工作台生成一张吧。'}</div>`;
       return;
     }
-    $('libList').innerHTML='<div class="hist-lib-grid">'+filteredHist.map(({h,idx})=>{
+    $('libList').innerHTML='<div class="hist-lib-grid">'+filteredHist.slice(0,histLimit).map(({h,idx})=>{
       const picked=histSelected.has(idx);
       return `<div class="hist-lib-item ${picked?'picked':''}" data-hist-idx="${idx}">
-        <img src="${h.url}" data-hist-tap="${idx}" alt="历史生图">
+        <img src="${h.thumb||h.url}" data-hist-tap="${idx}" loading="lazy" decoding="async" alt="历史生图">
         ${histBatchMode?`<span class="hist-lib-check">${picked?'✓':''}</span>`:`<button type="button" class="hist-lib-del" data-hist-del="${idx}" aria-label="删除">×</button>`}
         <span class="hist-lib-tag">${esc((h.tab||'IMG').toUpperCase())}</span>
       </div>`;
-    }).join('')+'</div>';
+    }).join('')+'</div>'+(filteredHist.length>histLimit?`<button type="button" class="secondary" data-hist-more="1" style="width:100%;margin-top:12px">加载更多（还有 ${filteredHist.length-histLimit} 张）</button>`:'');
     return;
   }
 
@@ -2957,7 +2968,9 @@ $('histBatchCancelBtn').onclick=()=>{
 };
 $('histSelectAllBtn').onclick=()=>{
   const grid=$('libList').querySelector('.hist-lib-grid');
-  const visibleIdxs=grid?[...grid.querySelectorAll('.hist-lib-item')].map(el=>Number(el.dataset.histIdx)):[];
+  const g=activeGroupByTab.history||'__all__';
+  const valid=new Set(getTabGroups('history').map(x=>x.id));
+  const visibleIdxs=grid?state.history.map((h,i)=>{const gid=valid.has(h.groupId)?h.groupId:'';return g==='__all__'||(g==='__ungrouped__'?!gid:gid===g)?i:-1}).filter(i=>i>=0):[];
   const allPicked=visibleIdxs.length>0&&visibleIdxs.every(i=>histSelected.has(i));
   if(allPicked)visibleIdxs.forEach(i=>histSelected.delete(i));
   else visibleIdxs.forEach(i=>histSelected.add(i));
@@ -2976,54 +2989,40 @@ $('histBatchMoveBtn').onclick=()=>{
   const gName=targetGid?(getTabGroups('history').find(g=>g.id===targetGid)?.name||'分组'):'默认分组';
   toast(`已将 ${moved} 张图片移至“${gName}”`);
 };
-function reindexHistGrid(){
-  const grid=$('libList').querySelector('.hist-lib-grid');
-  if(!grid)return;
-  const items=grid.querySelectorAll('.hist-lib-item');
-  if(!items.length){
-    $('libList').innerHTML='<div class="hint" style="padding:36px 4px;text-align:center">暂无历史生图记录，去工作台生成一张吧。</div>';
-    if(histBatchMode){histBatchMode=false;$('histBatchToggleBtn').textContent='批量管理';$('histBatchBar').classList.add('hidden');}
-    return;
-  }
-  items.forEach((el,i)=>{
-    el.dataset.histIdx=String(i);
-    const img=el.querySelector('img');
-    if(img)img.dataset.histTap=String(i);
-    const delBtn=el.querySelector('.hist-lib-del');
-    if(delBtn)delBtn.dataset.histDel=String(i);
-  });
-}
+let histLimit=30;
 
 $('histBatchDeleteBtn').onclick=()=>{
   if(!histSelected.size)return;
   const count=histSelected.size;
   const toDelete=new Set(histSelected);
   askConfirm('批量删除历史生图',`确定删除选中的 ${count} 张图片吗？删除后无法恢复。`,()=>{
-    state.history=(state.history||[]).filter((_,i)=>!toDelete.has(i));
+    dropImages(state.history.filter((_,i)=>toDelete.has(i)));
+    state.history=state.history.filter((_,i)=>!toDelete.has(i));
     histSelected.clear();
     persist();
     renderLibraryView();
+    updateLibCounts();
     toast(`已删除 ${count} 张历史图片`);
   });
 };
 
 $('libList').addEventListener('click',e=>{
   if(activeLibTab==='history'){
+    if(e.target.dataset.histMore){
+      const y=window.scrollY;
+      histLimit+=30;
+      renderLibraryView();
+      window.scrollTo({top:y,behavior:'instant'});
+      return;
+    }
     const del=e.target.dataset.histDel;
     if(del!==undefined){
-      const idx=Number(del);
-      const card=e.target.closest('.hist-lib-item');
-      const savedScroll=window.scrollY;
-      state.history.splice(idx,1);
+      const y=window.scrollY;
+      dropImages(state.history.splice(Number(del),1));
       persist();
       updateLibCounts();
-      if(card&&(activeGroupByTab.history||'__all__')==='__all__'){
-        card.classList.add('removing');
-        setTimeout(()=>{card.remove();reindexHistGrid();},120);
-      }else{
-        renderLibraryView();
-        window.scrollTo({top:savedScroll,behavior:'instant'});
-      }
+      renderLibraryView();
+      window.scrollTo({top:y,behavior:'instant'});
       return;
     }
     const tap=e.target.dataset.histTap;
@@ -3044,7 +3043,7 @@ $('libList').addEventListener('click',e=>{
         $('histBatchMoveBtn').disabled=histSelected.size===0;
       }else{
         const h=state.history[idx];
-        if(h){$('lightboxImg').src=h.url;$('lightboxModal').classList.add('show');}
+        if(h)openHistViewer(h);
       }
       return;
     }
@@ -3468,6 +3467,21 @@ async function novelGenerate(){
   return urls;
 }
 
+function collectInfo(tab){
+  const pick=(labelId,inputId)=>{
+    if(!$(inputId).value.trim())return '无';
+    const el=$(labelId);
+    return el.dataset.selectedId?el.textContent:'手动输入';
+  };
+  const personas=(state.personas||[]).filter(p=>p.text?.trim()||p.images?.length||p.faceLock).map((p,i)=>p.name||'角色'+(i+1));
+  return {
+    model:getActiveProfile(tab)?.selectedModel||'未记录',
+    persona:personas.join('、')||'无',
+    scheme:tab==='gpt'?pick('gptPromptPresetLabel','prompt'):pick('naiArtistPresetLabel','naiArtist'),
+    pose:tab==='gpt'?pick('gptPosePresetLabel','gptPose'):pick('naiPosePresetLabel','naiPose')
+  };
+}
+
 async function generate(isReroll=false){
   const promptText=composedPrompt();
   if(!promptText.trim()){toast('请先填写提示词内容');return}
@@ -3483,7 +3497,9 @@ async function generate(isReroll=false){
   $('stage2Status').textContent='正在重 Roll 生成新版本…';
   $('stage2Status').className='status';
   try{
-    const urls=state.tab==='gpt'?await gptGenerate():await novelGenerate();
+    const tab=state.tab;
+    const info=collectInfo(tab);
+    const urls=tab==='gpt'?await gptGenerate():await novelGenerate();
     if(!urls.length)throw Error('没有获取到图片。');
     if(pendingReroll&&currentVersions.length){
       currentVersions.push(...urls);
@@ -3494,7 +3510,7 @@ async function generate(isReroll=false){
     versionIndex=currentVersions.length-urls.length;
     lastPromptPayload=promptText;
     showVersion(versionIndex);
-    urls.forEach(u=>saveHistory(u,promptText,state.tab));
+    urls.forEach(u=>saveHistory(u,promptText,tab,info));
     const msg=`完成！本次生成 ${urls.length} 张图片。不满意可继续重 Roll，满意请点击“满意，结束”。`;
     $('status').textContent=msg;
     $('status').className='status ok';
@@ -3523,12 +3539,18 @@ $('generate').onclick=()=>generate(false);
 $('rerollBtn').onclick=()=>generate(true);
 $('finishBtn').onclick=()=>{
   if(!currentImage){toast('当前还没有生成的图片');return}
-  selectedVersion=versionIndex;
-  showVersion(versionIndex);
-  $('finishedBanner').classList.remove('hidden');
-  $('stage2Status').textContent='已确认满意，本次生图结束。';
-  $('stage2Status').className='status ok';
-  toast('已结束本次生图');
+  $('clearPreview').click();
+  currentVersions=[];
+  versionIndex=0;
+  selectedVersion=-1;
+  $('versions').innerHTML='<div class="subtle">生成后，每次 Roll 的图片都会保留在这里。</div>';
+  $('versionCount').textContent='0 / 0';
+  $('rerollDirection').value='';
+  $('status').textContent='';
+  $('stage2Status').textContent='';
+  updatePromptCount();
+  showStage(1);
+  toast('已结束，图片保存在历史生图里');
 };
 $('newSessionBtn').onclick=()=>{
   $('finishedBanner').classList.add('hidden');
@@ -3568,11 +3590,72 @@ $('versions').addEventListener('click',e=>{
   }
 });
 
-function saveHistory(url,prompt,tab){
-  state.history.unshift({url,prompt,tab,date:Date.now()});
-  state.history=state.history.slice(0,40);
+function saveHistory(url,prompt,tab,info){
+  const entry={id:uid('h'),url,prompt,tab,info,date:Date.now()};
+  state.history.unshift(entry);
   persist();
   renderHistory();
+  queueArchive([entry]);
+}
+
+/* 原图单独存进 IndexedDB，历史记录里只留缩略图 */
+const imgKey=id=>'img:'+id;
+async function idbDel(key){
+  const db=await openIDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(idbStore,'readwrite');
+    tx.objectStore(idbStore).delete(key);
+    tx.oncomplete=()=>res(true);
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+function makeThumb(src){
+  return new Promise(resolve=>{
+    const img=new Image();
+    if(!src.startsWith('data:'))img.crossOrigin='anonymous';
+    img.onload=()=>{
+      try{
+        const k=Math.min(1,320/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*k));
+        c.height=Math.max(1,Math.round(img.height*k));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL('image/jpeg',0.75));
+      }catch(e){resolve('')}
+    };
+    img.onerror=()=>resolve('');
+    img.src=src;
+  });
+}
+let _archiveChain=Promise.resolve(),_archiveWarned=false;
+function queueArchive(entries){
+  _archiveChain=_archiveChain.then(async()=>{
+    let changed=false;
+    for(const h of entries){
+      if(!h.url||!state.history.includes(h))continue;
+      if(!h.id)h.id=uid('h');
+      const thumb=await makeThumb(h.url);
+      if(!thumb)continue;
+      try{await idbSet(imgKey(h.id),h.url)}
+      catch(e){
+        if(!_archiveWarned){_archiveWarned=true;toast('存储空间不足，请导出备份后清理历史图片')}
+        continue;
+      }
+      if(!state.history.includes(h)){await idbDel(imgKey(h.id)).catch(()=>{});continue}
+      h.thumb=thumb;
+      delete h.url;
+      changed=true;
+    }
+    if(changed){persist();renderHistory();}
+  }).catch(()=>{});
+  return _archiveChain;
+}
+async function fullImage(h){
+  if(h.url)return h.url;
+  return (await idbGet(imgKey(h.id)).catch(()=>''))||h.thumb;
+}
+function dropImages(entries){
+  entries.forEach(h=>{if(h&&h.id)idbDel(imgKey(h.id)).catch(()=>{})});
 }
 function renderHistory(){
   updateLibCounts();
@@ -3622,8 +3705,16 @@ $('naiSize').onchange=()=>{
 };
 
 /* Import / Export */
-function exportAllData(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+async function exportAllData(){
+  toast('正在打包，图片多时请稍等…');
+  await _archiveChain;
+  const {history,...rest}=state;
+  const parts=[JSON.stringify(rest).slice(0,-1),',"history":['];
+  for(let i=0;i<history.length;i++){
+    parts.push((i?',':'')+JSON.stringify({...history[i],url:await fullImage(history[i])}));
+  }
+  parts.push(']}');
+  const blob=new Blob(parts,{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   const d=new Date();
@@ -3640,8 +3731,12 @@ $('importFile').onchange=async e=>{
   if(!f)return;
   try{
     const x=JSON.parse(await f.text());
+    const before=state.history||[];
     hydrateState(x);
+    const keep=new Set(state.history.map(h=>h.id));
+    dropImages(before.filter(h=>!keep.has(h.id)));
     persist();
+    queueArchive(state.history.slice());
     renderHistory();
     renderPersonaCards();
     syncPresetDropdowns();
@@ -3784,15 +3879,56 @@ function refreshAllUI(){
   if(activeView==='settings')renderSettingsView();
   if(activeView==='library')renderLibraryView();
 }
+/* 历史图片详情 */
+let _viewing=null,_viewSrc='';
+async function openHistViewer(h){
+  _viewing=h;_viewSrc='';
+  const i=h.info||{};
+  const rows=h.info?[['模型',i.model],['人设',i.persona],[h.tab==='gpt'?'提示词方案':'画师串',i.scheme],['姿势动作',i.pose]]:[['说明','这张是旧版本生成的，没有记录详细信息']];
+  rows.push(['类型',(h.tab||'').toUpperCase()],['时间',h.date?new Date(h.date).toLocaleString():'未知']);
+  $('histViewInfo').innerHTML=rows.map(([k,v])=>`<div style="display:flex;gap:12px;padding:5px 0;font-size:13px"><span style="color:#888;flex:0 0 70px">${k}</span><span style="word-break:break-all">${esc(v)}</span></div>`).join('');
+  $('histViewImg').src=h.thumb||h.url;
+  $('histViewSave').disabled=true;
+  $('histViewer').style.display='flex';
+  const src=await fullImage(h);
+  if(_viewing!==h)return;
+  _viewSrc=src;
+  $('histViewImg').src=src;
+  $('histViewSave').disabled=false;
+}
+function closeHistViewer(){_viewing=null;_viewSrc='';$('histViewImg').removeAttribute('src');$('histViewer').style.display='none'}
+$('histViewClose').onclick=closeHistViewer;
+$('histViewer').onclick=e=>{if(e.target===$('histViewer'))closeHistViewer()};
+$('histViewSave').onclick=async()=>{
+  if(!_viewSrc)return;
+  try{
+    const blob=_viewSrc.startsWith('data:')?dataUriToBlob(_viewSrc):await (await fetch(_viewSrc)).blob();
+    const file=new File([blob],'image-studio-'+Date.now()+'.png',{type:blob.type||'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download=file.name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast('已下载图片');
+    }
+  }catch(e){
+    if(e.name!=='AbortError')toast('保存失败，请长按图片保存');
+  }
+};
+
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 enhanceTextareas();
 load();
 refreshAllUI();
 loadFromIDB().then(found=>{
   if(found){
     refreshAllUI();
+    queueArchive(state.history.slice());
   }else{
     // Migrate existing localStorage data into IndexedDB silently
-    openIDB().then(()=>idbSet(idbKey,state)).catch(()=>{});
+    openIDB().then(()=>idbSet(idbKey,state)).then(()=>queueArchive(state.history.slice())).catch(()=>{});
   }
 });
 </script>
