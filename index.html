@@ -25,7 +25,7 @@ html{scroll-behavior:smooth;background:#fff;overflow-x:hidden;max-width:100%}
 body{
   margin:0;
   padding-top:env(safe-area-inset-top, 0px);
-  padding-bottom:env(safe-area-inset-bottom, 0px);
+  padding-bottom:calc(env(safe-area-inset-bottom, 0px) * .5);
   padding-left:env(safe-area-inset-left, 0px);
   padding-right:env(safe-area-inset-right, 0px);
   background:#fff;
@@ -44,8 +44,8 @@ button{cursor:pointer}
 .app{
   width:calc(100% - 28px);
   max-width:960px;
-  margin:12px auto 24px;
-  padding:16px 26px 14px;
+  margin:12px auto 8px;
+  padding:16px 26px 5px;
   border:1px solid #e5e5e5;
   border-radius:30px;
   background:#fff;
@@ -1139,7 +1139,49 @@ button{cursor:pointer}
   box-shadow:0 12px 40px rgba(0,0,0,.35);
 }
 
-.footer{text-align:center;color:#aaa;font-size:10px;letter-spacing:.12em;margin-top:10px}
+.footer{text-align:center;color:#aaa;font-size:10px;letter-spacing:.12em;margin-top:2px}
+.flow-stage.panel,#settingsView .profile-card:last-of-type{margin-bottom:8px}
+.fold{padding:0;margin-bottom:12px}
+.fold summary{display:flex;align-items:center;gap:8px;padding:15px 16px;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary .paneltitle{font-size:14.5px}
+.fold-arrow{margin-left:auto;width:8px;height:8px;border-right:2px solid #999;border-bottom:2px solid #999;transform:rotate(45deg);flex:none;transition:transform .15s}
+.fold[open] .fold-arrow{transform:rotate(225deg)}
+.fold-body{padding:0 16px 16px}
+.subhead{font-size:13px;font-weight:700;margin-bottom:8px}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.mod-grid label{display:flex;align-items:center;gap:7px;font-size:13px;background:#f7f7f7;border-radius:8px;padding:7px 9px}
+.mod-grid input,.facelock-row input{accent-color:#222}
+.log-item{margin-bottom:12px;font-size:13px}
+.log-item ul{margin:4px 0 0;padding-left:18px;color:#555}
+#histViewer{position:fixed;inset:0;z-index:150;background:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.hv-img{flex:1;min-height:0;width:100%;object-fit:contain}
+.hv-panel{color:#ddd;max-width:560px;width:100%;margin:8px auto 0;flex:none}
+#histViewInfo{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:12px;max-height:20vh;overflow-y:auto}
+#histViewInfo div{min-width:0;word-break:break-all}
+#histViewInfo span{color:#888;margin-right:6px}
+.ver-btn{border:0;background:none;padding:0 0 0 6px;color:inherit;font:inherit;letter-spacing:inherit;text-decoration:underline}
+.size-custom{margin:-8px 0 18px}
+.update-list{margin:0;padding:0;list-style:none;counter-reset:up}
+.update-list li{counter-increment:up;display:flex;gap:14px;padding:13px 0;border-top:1px solid #eee;font-size:14px;line-height:1.55;color:#222}
+.update-list li:before{content:counter(up,decimal-leading-zero);font-size:11px;font-weight:700;color:#aaa;font-variant-numeric:tabular-nums;padding-top:2px}
+#updateModal{align-items:flex-end;padding:0;background:rgba(0,0,0,.4)}
+.up-sheet{width:100%;max-width:520px;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;background:#fff;border-radius:28px 28px 0 0;padding:22px 24px calc(env(safe-area-inset-bottom,0px) * .5 + 10px);animation:upIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes upIn{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.up-sheet{animation:none}}
+@media(min-width:600px){#updateModal{align-items:center;padding:20px}.up-sheet{border-radius:28px}}
+.up-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.up-eyebrow{font-size:10.5px;letter-spacing:.18em;font-weight:700;color:#888}
+.up-head h3{margin:4px 0 0;font-size:34px;line-height:1.1;letter-spacing:-.04em;font-weight:800}
+.up-date{font-size:12px;color:#999;margin-top:4px}
+.up-close{border:0;width:32px;height:32px;border-radius:50%;background:#f2f2f2;color:#555;font-size:19px;line-height:1;flex:none}
+.up-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.up-ver{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:15px;margin:14px 0 4px}
+.up-ver:first-child{margin-top:0}
+.up-ver span{font-size:11px;font-weight:500;color:#999}
+.up-foot{padding-top:14px}
+.up-ok{width:100%;border:0;border-radius:99px;background:#111;color:#fff;font-size:15px;font-weight:700;padding:13px}
+.up-link{width:100%;border:0;background:none;color:#777;font-size:13px;padding:10px 0 2px}
 .toast{
   position:fixed;
   bottom:20px;
@@ -1163,7 +1205,7 @@ button{cursor:pointer}
   input,textarea,select,.input,.select,.textarea,.preset-row .select{font-size:16px!important}
 }
 @media(max-width:600px){
-  .app{width:calc(100% - 18px);margin:8px auto max(8px, env(safe-area-inset-bottom, 0px));padding:12px 14px 10px;border-radius:24px}
+  .app{width:calc(100% - 18px);margin:8px auto 4px;padding:12px 14px 5px;border-radius:24px}
   .top{margin-bottom:16px}
   .brand{font-size:17px}
   .hero h1{font-size:30px}
@@ -1179,6 +1221,16 @@ button{cursor:pointer}
   .binder-tab{font-size:12.5px;padding:7px 12px}
   .binder-sheet{padding:13px 11px;min-height:max(460px, calc(100vh - 205px));min-height:max(460px, calc(100dvh - 205px))}
 }
+.preview img,#histViewImg{cursor:zoom-in}
+#zoomViewer{position:fixed;inset:0;z-index:200;background:#000;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#zoomViewer.show{display:flex}
+#zoomImg{max-width:100%;max-height:100%;touch-action:none;-webkit-user-drag:none;will-change:transform}
+#zoomClose{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1}
+.zoom-tip{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:0;right:0;text-align:center;color:#999;font-size:12px;pointer-events:none}
+#refModal{z-index:170}
+#toast{z-index:220}
+.backup-remind{display:flex;align-items:center;gap:8px;background:#f2f2f2;border-radius:14px;padding:10px 12px;margin-bottom:16px;font-size:13px}
+.backup-remind span{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1187,24 +1239,12 @@ button{cursor:pointer}
   <header class="top">
     <button type="button" class="brand" id="homeBrandBtn">IMAGE STUDIO</button>
     <div class="top-actions">
-      <button type="button" class="iconbtn" id="globalImportBtn" title="导入全部数据" aria-label="导入全部数据">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
-          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-        </svg>
-      </button>
-      <button type="button" class="iconbtn" id="globalExportBtn" title="导出全部数据" aria-label="导出全部数据">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 15V3m0 0-4 4m4-4 4 4"/>
-          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-        </svg>
-      </button>
       <button type="button" class="iconbtn" id="libraryBtn" title="提示词库" aria-label="提示词库">
         <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>
         </svg>
       </button>
-      <button type="button" class="iconbtn" id="settingsBtn" title="API 设置" aria-label="API 设置">
+      <button type="button" class="iconbtn" id="settingsBtn" title="设置" aria-label="设置">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
           <path d="M3 6h8m4 0h6M3 18h4m4 0h10"/>
           <circle cx="13" cy="6" r="2.8" fill="currentColor" fill-opacity="0"/>
@@ -1216,6 +1256,11 @@ button{cursor:pointer}
 
   <!-- VIEW 1: Main Workspace -->
   <div id="workspaceView">
+    <div class="backup-remind hidden" id="backupRemind">
+      <span id="backupRemindText"></span>
+      <button type="button" class="primary btn-sm" id="backupGoBtn">去备份</button>
+      <button type="button" class="secondary btn-sm" id="backupLaterBtn">明天再说</button>
+    </div>
     <section class="hero">
       <div class="eyebrow">IMAGE GENERATION</div>
       <h1>Image Generation</h1>
@@ -1246,17 +1291,32 @@ button{cursor:pointer}
 
         <!-- Persona Upload -->
         <div class="field" id="personaUploadArea">
-          <div class="labelrow">角色人设文档 <span>支持 DOCX / PDF / TXT / MD</span></div>
+          <div class="labelrow">角色人设 <span>支持 DOCX / PDF / TXT / MD</span></div>
           <div class="persona-actions" style="margin-bottom:8px;flex-wrap:wrap">
-            <button class="secondary btn-sm" type="button" id="uploadPersonaBtn">＋ 人设文档</button>
+            <button class="secondary btn-sm" type="button" id="addPersonaBtn">＋ 手动填写</button>
+            <button class="secondary btn-sm" type="button" id="uploadPersonaBtn">＋ 文档</button>
             <button class="secondary btn-sm" type="button" id="uploadPersonaRefBtn">＋ 参考图</button>
-            <button class="secondary btn-sm" type="button" id="clearPersonaBtn">清空全部</button>
+            <button class="secondary btn-sm" type="button" id="clearPersonaBtn">清空</button>
           </div>
           <button type="button" class="model-trigger" id="personaLibSelectBtn" style="padding:8px 10px;font-size:13px"><span id="personaLibSelectLabel">— 从文件夹选择人设添加 —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
           <input type="file" id="personaFile" accept=".docx,.pdf,.txt,.md,.text" class="hidden" multiple>
           <input type="file" id="personaRefFile" accept="image/*" class="hidden" multiple>
           <div id="personaCards"></div>
-          <div class="hint">人设卡与参考图均为选填。GPT 模式支持读取参考图与锁脸；NovelAI 为纯 tag 生图，不会读取参考图。</div>
+          <div class="hint">人设和参考图都可以不填。参考图和锁脸只有 GPT 生图能用；NovelAI 只读文字标签，传了图也不会看。</div>
+        </div>
+
+        <!-- World Book -->
+        <div class="field" id="worldArea">
+          <div class="labelrow">世界书 <span>选填 · 添加后生图时会读取</span></div>
+          <div class="persona-actions" style="margin-bottom:8px;flex-wrap:wrap">
+            <button class="secondary btn-sm" type="button" id="addWorldBtn">＋ 手动填写</button>
+            <button class="secondary btn-sm" type="button" id="uploadWorldBtn">＋ 导入文档</button>
+            <button class="secondary btn-sm" type="button" id="clearWorldBtn">清空全部</button>
+          </div>
+          <button type="button" class="model-trigger" id="worldLibSelectBtn" style="padding:8px 10px;font-size:13px"><span>— 从文件夹选择世界书添加 —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
+          <input type="file" id="worldFile" accept=".docx,.pdf,.txt,.md,.text" class="hidden" multiple>
+          <div id="worldCards"></div>
+          <div class="hint">下面列出的世界书都会读进提示词，不想用就点“移除”。NovelAI 模式请写成英文 tag。</div>
         </div>
 
         <!-- GPT Prompts -->
@@ -1326,7 +1386,14 @@ button{cursor:pointer}
           </div>
           <div class="grid2 field">
             <div><label>图片数量</label><select class="select" id="gptN"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-            <div><label>尺寸</label><select class="select" id="gptSize"><option value="1024x1024">正方形 1:1 · 1024×1024</option><option value="1536x1024">横版 3:2 · 1536×1024</option><option value="1024x1536">竖版 2:3 · 1024×1536</option><option value="1280x720">宽屏 16:9 · 1280×720</option><option value="720x1280">竖屏 9:16 · 720×1280</option><option value="1152x896">横版 4:3 · 1152×896</option><option value="896x1152">竖版 3:4 · 896×1152</option><option value="1792x1024">超宽横版 · 1792×1024</option><option value="1024x1792">超长竖版 · 1024×1792</option><option value="512x512">小图 1:1 · 512×512</option><option value="2048x2048">高清 1:1 · 2048×2048</option></select></div>
+            <div><label>尺寸</label><select class="select" id="gptSize"><optgroup label="正方形"><option value="1024x1024">正方形 1:1 · 1024×1024</option><option value="512x512">小图 1:1 · 512×512</option><option value="2048x2048">高清 1:1 · 2048×2048</option></optgroup><optgroup label="横屏"><option value="1536x1024">横屏 3:2 · 1536×1024</option><option value="1152x896">横屏 ≈4:3 · 1152×896</option><option value="1280x720">横屏 16:9 · 1280×720</option><option value="1792x1024">横屏 超宽 · 1792×1024</option></optgroup><optgroup label="竖屏"><option value="1024x1536">竖屏 2:3 · 1024×1536</option><option value="896x1152">竖屏 ≈3:4 · 896×1152</option><option value="720x1280">竖屏 9:16 · 720×1280</option><option value="1024x1792">竖屏 超长 · 1024×1792</option></optgroup><optgroup label="自定义"><option value="custom">自定义（优先读动作提示词里的尺寸）</option></optgroup></select></div>
+          </div>
+          <div class="size-custom hidden" id="gptCustomSize">
+            <div class="grid2" style="grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="subtle">宽度</label><input class="input" id="gptWidth" type="number" inputmode="numeric" value="1024"></div>
+              <div><label class="subtle">高度</label><input class="input" id="gptHeight" type="number" inputmode="numeric" value="1536"></div>
+            </div>
+            <div class="hint" id="gptSizeHint"></div>
           </div>
           <div class="grid3 field">
             <div><label>质量</label><select class="select" id="gptQuality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
@@ -1354,7 +1421,7 @@ button{cursor:pointer}
             <div><label>Seed</label><input class="input" id="naiSeed" type="number" value="-1"></div>
           </div>
           <div class="grid3 field">
-            <div><label>比例</label><select class="select" id="naiSize"><option value="832x1216">竖版 2:3 · 832×1216</option><option value="1216x832">横版 3:2 · 1216×832</option><option value="1024x1024">正方 1:1 · 1024×1024</option><option value="768x1024">竖版 3:4 · 768×1024</option><option value="1024x768">横版 4:3 · 1024×768</option><option value="720x1280">竖屏 9:16 · 720×1280</option><option value="1280x720">宽屏 16:9 · 1280×720</option><option value="1024x1536">高清竖 2:3 · 1024×1536</option><option value="1536x1024">高清横 3:2 · 1536×1024</option><option value="512x768">小竖版 · 512×768</option><option value="768x512">小横版 · 768×512</option><option value="640x640">小正方 · 640×640</option><option value="custom">自定义</option></select></div>
+            <div><label>比例</label><select class="select" id="naiSize"><optgroup label="正方形"><option value="1024x1024">正方形 1:1 · 1024×1024</option><option value="640x640">小图 1:1 · 640×640</option></optgroup><optgroup label="横屏"><option value="1216x832">横屏 3:2 · 1216×832</option><option value="1024x768">横屏 4:3 · 1024×768</option><option value="1280x720">横屏 16:9 · 1280×720</option><option value="1536x1024">横屏 高清 3:2 · 1536×1024</option><option value="768x512">横屏 小图 · 768×512</option></optgroup><optgroup label="竖屏"><option value="832x1216" selected>竖屏 2:3 · 832×1216</option><option value="768x1024">竖屏 3:4 · 768×1024</option><option value="720x1280">竖屏 9:16 · 720×1280</option><option value="1024x1536">竖屏 高清 2:3 · 1024×1536</option><option value="512x768">竖屏 小图 · 512×768</option></optgroup><optgroup label="自定义"><option value="custom">自定义</option></optgroup></select></div>
             <div><label>宽度</label><input class="input" id="naiWidth" type="number" value="832"></div>
             <div><label>高度</label><input class="input" id="naiHeight" type="number" value="1216"></div>
           </div>
@@ -1370,7 +1437,8 @@ button{cursor:pointer}
           <span id="generateText">开始生成</span>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
-        <div class="status" id="status" style="margin-top:8px">请先在右上角 API 设置中配置并拉取模型，即可开始生成。</div>
+        <button type="button" class="secondary generate cancel-gen hidden" style="margin-top:8px">取消生成</button>
+        <div class="status" id="status" style="margin-top:8px">请先在右上角设置中配置并拉取模型，即可开始生成。</div>
       </section>
 
       <!-- STAGE 2: Output, Reroll or Finish -->
@@ -1421,6 +1489,7 @@ button{cursor:pointer}
             </button>
             <button type="button" class="primary" id="finishBtn">✓ 满意，结束</button>
           </div>
+          <button type="button" class="secondary generate cancel-gen hidden" style="margin-top:8px">取消生成</button>
           <div class="status" id="stage2Status" style="margin-top:8px"></div>
         </div>
 
@@ -1446,12 +1515,10 @@ button{cursor:pointer}
 
   <!-- VIEW 2: API Settings Full Page -->
   <div id="settingsView" class="hidden">
-      <!-- GPT / OpenAI-Compatible Profiles -->
-      <div class="profile-card">
-        <div class="profile-head">
-          <div class="paneltitle">GPT / OpenAI 兼容 API</div>
-          <span class="profile-badge">支持 OpenAI / OpenAPI 兼容接口</span>
-        </div>
+      <h2 class="subpage-title" style="margin-bottom:14px">设置</h2>
+      <details class="profile-card fold" data-panel="gpt">
+        <summary><span class="paneltitle">GPT / OpenAI 兼容 API</span><span class="fold-arrow" aria-hidden="true"></span></summary>
+        <div class="fold-body">
         <div class="field">
           <label>已保存的 API 方案</label>
           <div class="inline-row">
@@ -1487,14 +1554,12 @@ button{cursor:pointer}
           <label>选择模型</label>
           <button type="button" class="model-trigger" id="gptSettingsModelBtn"><span id="gptSettingsModelLabel">请先拉取模型</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
-      </div>
-
-      <!-- NovelAI Profiles -->
-      <div class="profile-card" style="margin-bottom:12px">
-        <div class="profile-head">
-          <div class="paneltitle">NovelAI API</div>
-          <span class="profile-badge">支持 NovelAI 原生 / OpenAPI 兼容</span>
+          <div class="hint" style="margin-top:12px">API Key 与方案保存在当前浏览器本地，请勿在公共设备使用。</div>
         </div>
+      </details>
+      <details class="profile-card fold" data-panel="nai">
+        <summary><span class="paneltitle">NovelAI API</span><span class="fold-arrow" aria-hidden="true"></span></summary>
+        <div class="fold-body">
         <div class="field">
           <label>已保存的 API 方案</label>
           <div class="inline-row">
@@ -1549,9 +1614,60 @@ button{cursor:pointer}
           <label>选择模型</label>
           <button type="button" class="model-trigger" id="naiSettingsModelBtn"><span id="naiSettingsModelLabel">请先拉取或手动添加模型</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
-      </div>
-
-      <div class="hint" style="margin-top:6px">所有 API Key 与方案仅保存在当前浏览器的本地存储中。请勿在公共设备使用。</div>
+          <div class="hint" style="margin-top:12px">API Key 与方案保存在当前浏览器本地，请勿在公共设备使用。</div>
+        </div>
+      </details>
+      <details class="profile-card fold" data-panel="backup">
+        <summary><span class="paneltitle">数据备份</span><span class="fold-arrow" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <div class="hint" id="backupInfo" style="margin:0 0 14px"></div>
+          <div class="subhead">全部数据</div>
+          <div class="actions">
+            <button type="button" class="secondary btn-sm" id="exportAllBtn">导出全部</button>
+            <button type="button" class="secondary btn-sm" id="importAllBtn">导入全部（覆盖）</button>
+          </div>
+          <div class="hint">包含 API Key，文件别发给别人。</div>
+          <div class="divider"></div>
+          <div class="subhead">按模块</div>
+          <div class="mod-grid" id="moduleChecks"></div>
+          <div class="actions">
+            <button type="button" class="secondary btn-sm" id="toggleModulesBtn">全选 / 全不选</button>
+            <button type="button" class="secondary btn-sm" id="exportModBtn">导出所选</button>
+            <button type="button" class="secondary btn-sm" id="importModBtn">导入所选（合并）</button>
+          </div>
+          <div class="hint">合并导入不会删除现有内容，同一条目以导入的为准。导出勾选了 API 设置时，文件里包含 Key。</div>
+          <div class="divider"></div>
+          <div class="subhead">GitHub 备份</div>
+          <div class="field" style="margin-bottom:10px"><label>仓库 <span>建议私有仓库</span></label><input class="input" id="ghRepo" placeholder="用户名/仓库名" autocapitalize="off" autocorrect="off"></div>
+          <div class="field" style="margin-bottom:10px"><label>Token <span>只存在本机，不进备份</span></label><input class="input" id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off"></div>
+          <div class="field" style="margin-bottom:10px"><label>范围</label><select class="select" id="ghScope"><option value="all">全部数据</option><option value="mods">上面勾选的模块</option></select></div>
+          <label class="facelock-row" style="margin:0 0 10px"><span>上传时包含 API Key</span><input type="checkbox" id="ghKeys"></label>
+          <div class="actions">
+            <button type="button" class="primary btn-sm" id="ghUploadBtn">上传备份</button>
+            <button type="button" class="secondary btn-sm" id="ghRestoreBtn">从 GitHub 恢复</button>
+          </div>
+          <div class="status" id="backupStatus" style="margin-top:8px"></div>
+          <div class="hint">Token 在 GitHub → Settings → Developer settings → Fine-grained tokens 里生成：只选这一个仓库，Contents 设为 Read and write。仓库建好时勾选添加 README（不能是空仓库）。</div>
+          <input type="file" id="importModFile" accept="application/json,.json" class="hidden">
+        </div>
+      </details>
+      <details class="profile-card fold" data-panel="log">
+        <summary><span class="paneltitle">更新日志</span><span class="fold-arrow" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <div id="changelogList"></div>
+        </div>
+      </details>
+      <details class="profile-card fold" data-panel="version">
+        <summary><span class="paneltitle">当前版本</span><span class="fold-arrow" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <div style="font-size:15px;font-weight:700" id="currentVersion"></div>
+          <div class="actions" style="margin-top:10px">
+            <button type="button" class="secondary btn-sm" id="checkUpdateBtn">检查更新</button>
+            <button type="button" class="primary btn-sm" id="forceRefreshBtn">强制刷新</button>
+          </div>
+          <div class="status" id="updateStatus" style="margin-top:8px"></div>
+        </div>
+      </details>
   </div>
 
   <!-- VIEW 3: Prompt / Artist / Pose Library Full Page -->
@@ -1564,6 +1680,7 @@ button{cursor:pointer}
         <button type="button" class="binder-tab" data-lib="artist">画师串<span class="tab-count" id="cnt_artist">0</span></button>
         <button type="button" class="binder-tab" data-lib="pose">姿势<span class="tab-count" id="cnt_pose">0</span></button>
         <button type="button" class="binder-tab" data-lib="persona">人设<span class="tab-count" id="cnt_persona">0</span></button>
+        <button type="button" class="binder-tab" data-lib="world">世界书<span class="tab-count" id="cnt_world">0</span></button>
         <button type="button" class="binder-tab" data-lib="history">历史生图<span class="tab-count" id="cnt_history">0</span></button>
       </div>
 
@@ -1638,10 +1755,10 @@ button{cursor:pointer}
           </div>
           <div class="field hidden" id="libPersonaFileField" style="margin-bottom:12px">
             <div class="actions" style="margin-bottom:8px">
-              <button type="button" class="secondary btn-sm" id="libUploadPersonaFileBtn">＋ 从文档导入人设文本</button>
+              <button type="button" class="secondary btn-sm" id="libUploadPersonaFileBtn">＋ 从文档导入文本</button>
               <span class="subtle">支持 DOCX / PDF / TXT / MD</span>
             </div>
-            <label class="facelock-row" style="margin-top:0">
+            <label class="facelock-row" id="libFaceLockRow" style="margin-top:0">
               <span>锁脸（仅锁五官，表情随提示词）</span>
               <input type="checkbox" id="libPersonaFaceLock">
             </label>
@@ -1669,7 +1786,26 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div class="footer">IMAGE STUDIO · MADE FOR YOUR IMAGINATION</div>
+  <div class="footer">IMAGE STUDIO · MADE FOR YOUR IMAGINATION<button type="button" class="ver-btn" id="versionBtn"></button></div>
+</div>
+
+<!-- Update Notes Sheet -->
+<div class="modalback" id="updateModal">
+  <div class="up-sheet" role="dialog" aria-labelledby="updateTitle">
+    <div class="up-head">
+      <div>
+        <div class="up-eyebrow" id="updateEyebrow">WHAT'S NEW</div>
+        <h3 id="updateTitle"></h3>
+        <div class="up-date" id="updateDate"></div>
+      </div>
+      <button type="button" class="up-close" id="updateClose" aria-label="关闭">×</button>
+    </div>
+    <div class="up-body" id="updateBody"></div>
+    <div class="up-foot">
+      <button type="button" class="up-ok" id="updateOk">知道了</button>
+      <button type="button" class="up-link" id="updateHistoryBtn">查看往期更新</button>
+    </div>
+  </div>
 </div>
 
 <!-- In-page Confirm Modal -->
@@ -1779,14 +1915,27 @@ button{cursor:pointer}
 </div>
 
 <!-- Image Lightbox -->
-<div id="histViewer" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;color:#111;border-radius:14px;padding:14px;width:100%;max-width:460px;max-height:90vh;overflow:auto">
-    <img id="histViewImg" alt="历史图片" style="display:block;width:100%;max-height:55vh;object-fit:contain;margin-bottom:10px">
+<div id="histViewer">
+  <img id="histViewImg" class="hv-img" alt="历史图片">
+  <div class="hv-panel">
     <div id="histViewInfo"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
+    <div style="display:flex;gap:8px;margin-top:8px">
       <button type="button" class="secondary" id="histViewClose" style="flex:1">关闭</button>
-      <button type="button" class="primary" id="histViewSave" style="flex:1">保存到相册</button>
+      <button type="button" class="secondary" id="histViewRef" style="flex:1">设为参考图</button>
+      <button type="button" class="secondary" id="histViewSave" style="flex:1">保存到相册</button>
     </div>
+  </div>
+</div>
+<div id="zoomViewer">
+  <img id="zoomImg" alt="放大查看" draggable="false">
+  <button type="button" id="zoomClose" aria-label="关闭">×</button>
+  <div class="zoom-tip">双指缩放 · 双击放大 · 拖动查看</div>
+</div>
+<div class="modalback" id="refModal">
+  <div class="modal">
+    <h3>加到哪个角色？</h3>
+    <div class="group-action-stack" id="refTargets" style="max-height:46vh;overflow-y:auto"></div>
+    <div class="actions" style="justify-content:flex-end"><button type="button" class="secondary btn-sm" id="refCancel">取消</button></div>
   </div>
 </div>
 <div class="modalback" id="lightboxModal">
@@ -1800,17 +1949,18 @@ button{cursor:pointer}
 const $=id=>document.getElementById(id);
 const storeKey='imageStudio_v1';
 
-const allLibTabKeys=['gpt_prompt','novel_prompt','artist','pose','persona','history'];
+const allLibTabKeys=['gpt_prompt','novel_prompt','artist','pose','persona','world','history'];
 const defaultState=()=>({
   tab:'gpt',
   personas:[],
+  worlds:[],
   history:[],
   note:'',
   settings:{},
   apiProfiles:{gpt:[],novel:[]},
   activeApiProfile:{gpt:'',novel:''},
-  library:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]},
-  libraryGroups:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[],history:[]}
+  library:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[],world:[]},
+  libraryGroups:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[],world:[],history:[]}
 });
 
 let state=defaultState();
@@ -1830,7 +1980,7 @@ let editingNaiProfileId=null;
 let modelPickerProvider='gpt';
 let histBatchMode=false;
 let histSelected=new Set();
-let activeGroupByTab={gpt_prompt:'__all__',novel_prompt:'__all__',artist:'__all__',pose:'__all__',persona:'__all__',history:'__all__'};
+let activeGroupByTab={gpt_prompt:'__all__',novel_prompt:'__all__',artist:'__all__',pose:'__all__',persona:'__all__',world:'__all__',history:'__all__'};
 let groupModalMode='create';
 let groupModalTargetId='';
 
@@ -1840,6 +1990,7 @@ const libMeta={
   artist:{title:'画师串方案',desc:'画师串与反面提示词一起保存与调用；例图仅作画风参考，选择方案时不会读取。',label:'画师串 Tag',placeholder:'artist:name, artist:name...'},
   pose:{title:'姿势方案',desc:'可多选上传例图仅作参考；在生图界面选择此姿势方案时不会读取例图。',label:'姿势 / 动作提示词',placeholder:'standing, looking back, hand on hip...'},
   persona:{title:'角色人设方案',desc:'支持人设文字、参考图与锁脸；选择方案后会一并读入。',label:'角色人设内容（选填）',placeholder:'填写角色的外貌、发型、瞳色、服装、性格气质等视觉特征……'},
+  world:{title:'世界书',desc:'世界观、场景、阵营、道具等背景设定；在生图界面选中后会读进提示词。',label:'世界书内容',placeholder:'时代背景、地点、建筑与服饰风格、特殊设定……'},
   history:{title:'历史生图',desc:'查看所有已生成的图片，点击查看大图，支持单张删除或批量删除。',label:'',placeholder:''}
 };
 
@@ -1847,27 +1998,31 @@ function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random()
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),2300)}
 
-function askConfirm(title,msg,onOk){
+let cancelCallback=null;
+function closeConfirm(){const cb=cancelCallback;$('confirmModal').classList.remove('show');confirmCallback=cancelCallback=null;if(cb)cb()}
+function askConfirm(title,msg,onOk,onCancel){
+  cancelCallback=onCancel||null;
   $('confirmTitle').textContent=title;
   $('confirmMsg').textContent=msg;
   confirmCallback=onOk;
   $('confirmModal').classList.add('show');
 }
-$('confirmCancel').onclick=()=>{$('confirmModal').classList.remove('show');confirmCallback=null};
-$('confirmOk').onclick=()=>{const cb=confirmCallback;$('confirmModal').classList.remove('show');confirmCallback=null;if(cb)cb()};
-$('confirmModal').addEventListener('click',e=>{if(e.target===$('confirmModal')){$('confirmModal').classList.remove('show');confirmCallback=null}});
+$('confirmCancel').onclick=closeConfirm;
+$('confirmOk').onclick=()=>{const cb=confirmCallback;$('confirmModal').classList.remove('show');confirmCallback=cancelCallback=null;if(cb)cb()};
+$('confirmModal').addEventListener('click',e=>{if(e.target===$('confirmModal'))closeConfirm()});
 $('lightboxModal').addEventListener('click',()=>$('lightboxModal').classList.remove('show'));
 
 function hydrateState(raw){
   state={...defaultState(),...raw};
   if(!Array.isArray(state.personas))state.personas=[];
   if(!Array.isArray(state.history))state.history=[];
+  if(!Array.isArray(state.worlds))state.worlds=[];
   if(!state.apiProfiles||typeof state.apiProfiles!=='object')state.apiProfiles={gpt:[],novel:[]};
   if(!Array.isArray(state.apiProfiles.gpt))state.apiProfiles.gpt=[];
   if(!Array.isArray(state.apiProfiles.novel))state.apiProfiles.novel=[];
   if(!state.activeApiProfile||typeof state.activeApiProfile!=='object')state.activeApiProfile={gpt:'',novel:''};
-  if(!state.library||typeof state.library!=='object')state.library={gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]};
-  ['gpt_prompt','novel_prompt','artist','pose','persona'].forEach(k=>{if(!Array.isArray(state.library[k]))state.library[k]=[]});
+  if(!state.library||typeof state.library!=='object')state.library={gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[],world:[]};
+  ['gpt_prompt','novel_prompt','artist','pose','persona','world'].forEach(k=>{if(!Array.isArray(state.library[k]))state.library[k]=[]});
   if(!state.libraryGroups||typeof state.libraryGroups!=='object')state.libraryGroups={};
   allLibTabKeys.forEach(k=>{if(!Array.isArray(state.libraryGroups[k]))state.libraryGroups[k]=[]});
 
@@ -1944,7 +2099,7 @@ function persist(){
     }catch(e){
       if(!_persistWarned){
         _persistWarned=true;
-        toast('浏览器存储空间已满，请先导出备份。');
+        toast('浏览器存储空间已满，请到“设置 → 数据备份”导出。');
       }
     }
   });
@@ -2054,6 +2209,7 @@ function renderModelChips(provider,models,selected){
 }
 
 function renderSettingsView(){
+  renderBackupInfo();
   renderProfileSelect('gpt');
   renderProfileSelect('nai');
   loadProfileIntoForm('gpt',getActiveProfile('gpt'));
@@ -2083,6 +2239,11 @@ function syncActiveModelsToWorkspace(){
 
   const active=state.tab==='gpt'?gp:np;
   $('activeProfileHint').textContent=active?`当前方案：${active.name}`:'未选择 API 方案';
+  const st=$('status');
+  if(st.dataset.ready!=='0'){
+    st.textContent=active?.key&&active?.selectedModel?'API 已配置好，填写提示词后即可生成。':'请先在右上角设置中配置并拉取模型，即可开始生成。';
+  }
+  syncGptSizeUI();
 }
 
 $('gptProfileSelect').onchange=()=>{
@@ -2165,7 +2326,7 @@ async function fetchModelsFor(provider,fromWorkspace){
     base=profile.base;
     key=profile.key;
   }else{
-    if(!profile){setStatus('请先在右上角 API 设置中保存一个 API 方案。','err');toast('请先配置 API 方案');return}
+    if(!profile){setStatus('请先在右上角设置中保存一个 API 方案。','err');toast('请先配置 API 方案');return}
     base=profile.base;
     key=profile.key;
   }
@@ -2301,7 +2462,7 @@ $('modelPickerList').addEventListener('click',e=>{
 
 /* Library (Prompt / Artist / Pose) */
 function updateLibCounts(){
-  ['gpt_prompt','novel_prompt','artist','pose','persona'].forEach(k=>{
+  ['gpt_prompt','novel_prompt','artist','pose','persona','world'].forEach(k=>{
     const el=$('cnt_'+k);
     if(el)el.textContent=(state.library[k]||[]).length;
   });
@@ -2342,11 +2503,12 @@ function renderPresetPickerList(){
     return;
   }
   const curId=_presetPickerCfg.labelEl?.dataset.selectedId||'';
+  const isCur=it=>_presetPickerCfg.isPicked?_presetPickerCfg.isPicked(it):it.id===curId;
   box.innerHTML=filtered.map(it=>{
     const subs=[];
     if(it.author)subs.push('作者：'+esc(it.author));
     if(it.keywords)subs.push('关键词：'+esc(it.keywords));
-    return `<button type="button" class="model-picker-item ${it.id===curId?'active':''}" data-pick-preset="${esc(it.id)}"><span class="preset-item-main"><span class="preset-item-title">${esc(it.name||'未命名方案')}</span>${subs.length?`<span class="preset-item-sub">${subs.join(' · ')}</span>`:''}</span>${it.id===curId?'<span>✓</span>':''}</button>`;
+    return `<button type="button" class="model-picker-item ${isCur(it)?'active':''}" data-pick-preset="${esc(it.id)}"><span class="preset-item-main"><span class="preset-item-title">${esc(it.name||'未命名方案')}</span>${subs.length?`<span class="preset-item-sub">${subs.join(' · ')}</span>`:''}</span>${isCur(it)?'<span>✓</span>':''}</button>`;
   }).join('');
 }
 
@@ -2375,6 +2537,7 @@ $('presetPickerList').addEventListener('click',e=>{
     }
   }
   $('presetPickerModal').classList.remove('show');
+  saveDraft();
 });
 
 $('gptPromptPresetBtn').onclick=()=>openPresetPicker({
@@ -2668,7 +2831,8 @@ function renderLibraryView(){
   $('histBatchBar').classList.toggle('hidden',!(isHistoryTab&&histBatchMode));
   $('libNegativeField').classList.toggle('hidden',!isPromptPair);
   $('libPoseImagesField').classList.toggle('hidden',!hasRefImages);
-  $('libPersonaFileField').classList.toggle('hidden',activeLibTab!=='persona');
+  $('libPersonaFileField').classList.toggle('hidden',activeLibTab!=='persona'&&activeLibTab!=='world');
+  $('libFaceLockRow').classList.toggle('hidden',activeLibTab!=='persona');
   const refSpan=$('libPoseImagesField').querySelector('label span');
   if(refSpan)refSpan.textContent=activeLibTab==='persona'?'可多选上传，选择人设方案时会一并读入':'可多选上传，选择方案时不会一起读取';
 
@@ -2799,6 +2963,17 @@ function renderPoseImgGrid(){
   `).join('');
 }
 
+/* 编辑前后的定位：编辑框出现在条目原处附近，保存/取消后回到该条目 */
+let editAnchor=120;
+function placeAt(el,top){
+  if(el)window.scrollBy({top:el.getBoundingClientRect().top-top,behavior:'instant'});
+}
+function returnToItem(id){
+  const card=id&&$('libList').querySelector(`[data-lib-item="${CSS.escape(id)}"]`);
+  if(card)placeAt(card,Math.min(Math.max(editAnchor,60),window.innerHeight-160));
+  else placeAt($('binderTabs'),60);
+}
+
 $('libNewBtn').onclick=()=>{
   parkLibEditor();
   editingLibId=null;
@@ -2815,16 +2990,19 @@ $('libNewBtn').onclick=()=>{
   renderLibraryView();
   $('libEditor').classList.remove('inline-mode');
   $('libEditor').classList.remove('hidden');
+  editAnchor=120;
+  placeAt($('libEditor'),60);
   $('libItemName').focus({preventScroll:true});
 };
 $('libCancelBtn').onclick=()=>{
-  const savedScroll=window.scrollY;
+  const id=editingLibId;
+  document.activeElement?.blur();
   parkLibEditor();
   $('libEditor').classList.add('hidden');
   editingLibId=null;
   editingPoseImages=[];
   renderLibraryView();
-  window.scrollTo({top:savedScroll,behavior:'instant'});
+  returnToItem(id);
 };
 
 $('libImportBtn').onclick=()=>$('libImportFile').click();
@@ -2832,7 +3010,7 @@ $('libImportFile').onchange=async e=>{
   const files=[...e.target.files];
   if(!files.length)return;
   let added=0,errors=[];
-  const keys=['gpt_prompt','novel_prompt','artist','pose','persona'];
+  const keys=['gpt_prompt','novel_prompt','artist','pose','persona','world'];
   for(const f of files){
     const ext=(f.name.split('.').pop()||'').toLowerCase();
     try{
@@ -2849,7 +3027,7 @@ $('libImportFile').onchange=async e=>{
             });
           });
         }
-        const srcLib=data?.library&&typeof data.library==='object'?data.library:(data?.gpt_prompt||data?.novel_prompt||data?.artist||data?.pose||data?.persona?data:null);
+        const srcLib=data?.library&&typeof data.library==='object'?data.library:(data?.gpt_prompt||data?.novel_prompt||data?.artist||data?.pose||data?.persona||data?.world?data:null);
         if(srcLib){
           keys.forEach(k=>{
             const arr=srcLib[k];
@@ -2921,8 +3099,8 @@ $('libSaveBtn').onclick=()=>{
   const negative=isPromptPair?$('libItemNegative').value.trim():'';
   if(!name){toast('请填写方案名称');return}
   if(!content&&!negative&&(!hasRefImages||!editingPoseImages.length)){toast('请填写内容');return}
-  const savedScroll=window.scrollY;
   const wasEditId=editingLibId;
+  document.activeElement?.blur();
   const list=state.library[activeLibTab];
   if(editingLibId){
     const item=list.find(x=>x.id===editingLibId);
@@ -2950,9 +3128,7 @@ $('libSaveBtn').onclick=()=>{
   editingLibId=null;
   editingPoseImages=[];
   renderLibraryView();
-  if(wasEditId){
-    window.scrollTo({top:savedScroll,behavior:'instant'});
-  }
+  returnToItem(wasEditId||list[0]?.id);
   toast('方案已保存');
 };
 
@@ -3055,7 +3231,7 @@ $('libList').addEventListener('click',e=>{
   if(editId){
     const item=(state.library[activeLibTab]||[]).find(x=>x.id===editId);
     if(!item)return;
-    const savedScroll=window.scrollY;
+    editAnchor=e.target.closest('.lib-item').getBoundingClientRect().top;
     editingLibId=item.id;
     $('libItemName').value=item.name||'';
     $('libItemAuthor').value=item.author||'';
@@ -3067,7 +3243,7 @@ $('libList').addEventListener('click',e=>{
     editingPoseImages=Array.isArray(item.images)?item.images.slice():[];
     renderPoseImgGrid();
     renderLibraryView();
-    window.scrollTo({top:savedScroll,behavior:'instant'});
+    placeAt($('libEditor'),Math.min(Math.max(editAnchor,60),200));
     return;
   }
   const delId=e.target.dataset.libDel;
@@ -3096,7 +3272,7 @@ $('libPersonaFileInput').onchange=async e=>{
     const text=await extractPersonaFile(f);
     if(!$('libItemName').value.trim())$('libItemName').value=f.name.replace(/\.[^.]+$/,'');
     $('libItemContent').value=text;
-    toast('已读取人设文档内容');
+    toast('已读取文档内容');
   }catch(err){
     toast(err.message||'读取失败');
   }
@@ -3154,7 +3330,7 @@ function renderPersonaCards(){
     return `
     <div class="persona-card">
       <div class="persona-card-head">
-        <span class="persona-card-name">角色 ${i+1} · ${esc(p.name||'未命名角色')}${p.faceLock?'<span class="facelock-badge">锁脸</span>':''}</span>
+        <span class="persona-card-name"${p.manual?' style="display:flex;align-items:center;gap:6px;flex:1"':''}>角色 ${i+1} · ${p.manual?`<input class="input" data-persona-name="${i}" value="${esc(p.name||'')}" placeholder="角色名（选填）" maxlength="32" style="flex:1;width:0;padding:5px 8px">`:esc(p.name||'未命名角色')}${p.faceLock?'<span class="facelock-badge">锁脸</span>':''}</span>
         <div class="actions" style="gap:6px">
           <button type="button" class="secondary btn-sm" data-add-persona-img="${i}">＋ 图</button>
           <button type="button" class="secondary btn-sm" data-remove-persona="${i}">移除</button>
@@ -3194,6 +3370,12 @@ async function extractPersonaFile(f){
   throw Error('暂不支持该文件格式');
 }
 
+$('addPersonaBtn').onclick=()=>{
+  state.personas.push({id:uid('p'),name:'',text:'',images:[],faceLock:false,manual:true});
+  persist();
+  renderPersonaCards();
+  $('personaCards').querySelector(`[data-persona-index="${state.personas.length-1}"]`)?.focus();
+};
 $('uploadPersonaBtn').onclick=()=>$('personaFile').click();
 $('uploadPersonaRefBtn').onclick=()=>$('personaRefFile').click();
 let _addImgTargetPersonaIdx=-1;
@@ -3229,6 +3411,8 @@ $('clearPersonaBtn').onclick=()=>{
   toast('已清空全部角色人设');
 };
 $('personaCards').addEventListener('input',e=>{
+  const n=e.target.dataset.personaName;
+  if(n!==undefined){state.personas[Number(n)].name=e.target.value;persist();updatePromptCount();return}
   const i=e.target.dataset.personaIndex;
   if(i!==undefined){state.personas[Number(i)].text=e.target.value;persist();updatePromptCount()}
 });
@@ -3280,6 +3464,55 @@ $('personaFile').onchange=async e=>{
   else toast(`已添加 ${ok} 位角色人设`);
 };
 
+/* World Book */
+function getActiveWorlds(){return (state.worlds||[]).filter(w=>w.text?.trim())}
+function renderWorldCards(){
+  $('worldCards').innerHTML=(state.worlds||[]).map((w,i)=>`
+    <div class="persona-card">
+      <div class="persona-card-head">
+        <span class="persona-card-name">世界书 ${i+1} · ${esc(w.name||'手动填写')}</span>
+        <div class="actions"><button type="button" class="secondary btn-sm" data-remove-world="${i}">移除</button></div>
+      </div>
+      <textarea class="textarea" data-world-index="${i}" placeholder="填写世界观、场景、时代背景等设定……">${esc(w.text||'')}</textarea>
+    </div>`).join('');
+  enhanceTextareas($('worldCards'));
+  updatePromptCount();
+}
+function addWorld(w){state.worlds.push({id:uid('w'),...w});persist();renderWorldCards()}
+$('worldLibSelectBtn').onclick=()=>openPresetPicker({
+  title:'选择世界书',
+  libKey:'world',
+  isPicked:it=>state.worlds.some(w=>w.libId===it.id),
+  onPick:item=>{
+    if(state.worlds.some(w=>w.libId===item.id)){toast('这本世界书已经添加过了');return}
+    addWorld({libId:item.id,name:item.name,text:item.content||''});
+    toast(`已添加世界书：${item.name}`);
+  }
+});
+$('addWorldBtn').onclick=()=>addWorld({name:'',text:''});
+$('uploadWorldBtn').onclick=()=>$('worldFile').click();
+$('worldFile').onchange=async e=>{
+  let ok=0,fail=0;
+  for(const f of [...e.target.files]){
+    try{addWorld({name:f.name.replace(/\.[^.]+$/,''),text:await extractPersonaFile(f)});ok++}
+    catch(err){fail++}
+  }
+  e.target.value='';
+  toast(fail?`成功 ${ok} 个，失败 ${fail} 个`:`已添加 ${ok} 本世界书`);
+};
+$('clearWorldBtn').onclick=()=>{
+  if(!state.worlds.length){toast('当前没有可清空的世界书');return}
+  askConfirm('清空世界书','确定移除这里添加的全部世界书吗？文件夹里保存的不受影响。',()=>{state.worlds=[];persist();renderWorldCards()});
+};
+$('worldCards').addEventListener('input',e=>{
+  const i=e.target.dataset.worldIndex;
+  if(i!==undefined){state.worlds[Number(i)].text=e.target.value;persist();updatePromptCount()}
+});
+$('worldCards').addEventListener('click',e=>{
+  const i=e.target.dataset.removeWorld;
+  if(i!==undefined){state.worlds.splice(Number(i),1);persist();renderWorldCards()}
+});
+
 /* Prompt Composition */
 function cleanNovelTags(raw){
   return String(raw||'')
@@ -3301,7 +3534,9 @@ function composedPrompt(){
     const pos=$('prompt').value.trim();
     const pose=$('gptPose').value.trim();
     const neg=$('gptNegative').value.trim();
-    return pos+(pose?'\n\nPose / Action: '+pose:'')+personaBlock+(neg?'\n\nPlease avoid or exclude the following elements: '+neg:'')+(dir?'\n\nFor this variation, make the following changes while preserving the rest: '+dir:'');
+    const worlds=getActiveWorlds().map(w=>(w.name?'['+w.name+'] ':'')+w.text.trim());
+    const worldBlock=worlds.length?'\n\nWorld setting / lorebook (background to follow when rendering the scene):\n'+worlds.join('\n\n'):'';
+    return pos+(pose?'\n\nPose / Action: '+pose:'')+worldBlock+personaBlock+(neg?'\n\nPlease avoid or exclude the following elements: '+neg:'')+(dir?'\n\nFor this variation, make the following changes while preserving the rest: '+dir:'');
   }
 
   // NovelAI mode: clean comma-separated tags only (artist -> character -> pose)
@@ -3311,12 +3546,13 @@ function composedPrompt(){
   const poseTags=cleanNovelTags($('naiPose').value);
   const parts=[];
   if(artistTags)parts.push(artistTags);
+  parts.push(...getActiveWorlds().map(w=>cleanNovelTags(w.text)).filter(Boolean));
   if(charTags.length)parts.push(...charTags);
   if(poseTags)parts.push(poseTags);
   if(dir)parts.push(cleanNovelTags(dir));
   return parts.join(', ');
 }
-function updatePromptCount(){const txt=composedPrompt();$('promptCount').textContent=txt.length+' characters';const pv=$('livePromptPreview');if(pv)pv.textContent=txt||'（当前为空）'}
+function updatePromptCount(){const txt=composedPrompt();$('promptCount').textContent=txt.length+' characters';const pv=$('livePromptPreview');if(pv)pv.textContent=txt||'（当前为空）';syncGptSizeUI()}
 document.querySelectorAll('#main textarea').forEach(el=>el.addEventListener('input',updatePromptCount));
 
 /* Generation */
@@ -3337,18 +3573,69 @@ function dataUriToBlob(dataUri){
   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type:mime});
 }
+/* GPT 自定义尺寸：动作提示词里写了尺寸就用它，否则用手填的宽高 */
+function sizeFromText(text){
+  let m=text.match(/(\d{3,4})\s*(?:px)?\s*[x×*＊✕]\s*(\d{3,4})/i);
+  if(m)return {w:+m[1],h:+m[2],from:m[0]};
+  for(const r of text.matchAll(/(?<![\d:：.])(\d{1,2})\s*(?:[:：]|比)\s*(\d{1,2})(?![\d:：.])/g)){
+    const a=+r[1],b=+r[2];
+    if(!['1:1','4:3','3:4','3:2','2:3','16:9','9:16','5:4','4:5','7:5','5:7','16:10','10:16','21:9','9:21','2:1','1:2','3:1','1:3'].includes(a+':'+b))continue;
+    const k=a===b?1024:1536;
+    return a>=b?{w:k,h:Math.round(k*b/a),from:r[0]}:{w:Math.round(k*a/b),h:k,from:r[0]};
+  }
+  m=text.match(/竖屏|竖版|竖图|portrait orientation/i);
+  if(m)return {w:1024,h:1536,from:m[0]};
+  m=text.match(/横屏|横版|横图|landscape orientation/i);
+  if(m)return {w:1536,h:1024,from:m[0]};
+  m=text.match(/正方形|方图/);
+  if(m)return {w:1024,h:1024,from:m[0]};
+  return null;
+}
+function resolveGptSize(){
+  const v=$('gptSize').value;
+  if(v!=='custom')return {size:v};
+  const hit=sizeFromText($('gptPose').value);
+  let w=hit?hit.w:Number($('gptWidth').value)||1024;
+  let h=hit?hit.h:Number($('gptHeight').value)||1024;
+  const want=`${w}x${h}`;
+  if((getActiveProfile('gpt')?.selectedModel||'').startsWith('gpt-image')){
+    // gpt-image 的限制：16 的倍数、单边≤3840、长短比≤3:1、总像素 655360~8294400
+    if(w>h*3)w=h*3;
+    if(h>w*3)h=w*3;
+    let k=Math.min(1,3840/Math.max(w,h),Math.sqrt(8294400/(w*h)));
+    if(w*h*k*k<655360)k=Math.sqrt(655360/(w*h));
+    const round=k<1?Math.floor:k>1?Math.ceil:Math.round;
+    w=round(w*k/16)*16;h=round(h*k/16)*16;
+  }
+  return {size:`${w}x${h}`,from:hit?.from,want};
+}
+function syncGptSizeUI(){
+  const custom=$('gptSize').value==='custom';
+  $('gptCustomSize').classList.toggle('hidden',!custom);
+  if(!custom)return;
+  const r=resolveGptSize();
+  const src=r.from?`读到动作提示词里的“${r.from}”`:'动作提示词里没写尺寸，按上面填的宽高';
+  const fix=r.size!==r.want?`（${r.want} 不符合模型要求，已调整）`:'';
+  $('gptSizeHint').textContent=`本次尺寸 ${r.size.replace('x','×')}：${src}${fix}。可在动作里写 9:16、1536×1024、竖屏 等。`;
+}
+$('gptSize').addEventListener('change',syncGptSizeUI);
+['gptWidth','gptHeight'].forEach(id=>$(id).addEventListener('input',syncGptSizeUI));
+
 async function gptGenerate(){
   const p=getActiveProfile('gpt');
-  if(!p||!p.key)throw Error('请先在右上角 API 设置中配置并保存 GPT API 方案。');
+  if(!p||!p.key)throw Error('请先在右上角设置中配置并保存 GPT API 方案。');
   const model=p.selectedModel||'';
   if(!model)throw Error('请先点击“拉取模型”选择一个可用模型。');
   const base=normalizeOpenAIBase(p.base);
   const promptStr=composedPrompt();
   const refImgs=getActivePersonaRefImages();
   const nVal=parseInt($('gptN').value,10);
-  const sizeVal=$('gptSize').value;
-  let r;
-  if(refImgs.length&&(model.startsWith('gpt-image')||/edit|image|omni|flux/i.test(model))){
+  const sizeVal=resolveGptSize().size;
+  let r,refFail='';
+  refNote='';
+  const canEdit=model.startsWith('gpt-image')||/edit|image|omni|flux/i.test(model);
+  if(refImgs.length&&!canEdit)refFail=`当前模型 ${model} 可能不支持参考图。`;
+  if(refImgs.length&&canEdit){
     const fd=new FormData();
     fd.append('model',model);
     fd.append('prompt',promptStr);
@@ -3363,8 +3650,16 @@ async function gptGenerate(){
     r=await fetch(base+'/images/edits',{
       method:'POST',
       headers:{'Authorization':'Bearer '+p.key},
-      body:fd
+      body:fd,signal:genAbort.signal
     });
+    if(r.ok)refNote=refImgs.length>4?`已带上前 4 张参考图（共 ${refImgs.length} 张）。`:`已带上 ${refImgs.length} 张参考图。`;
+    else refFail=`带参考图的请求失败（${r.status}：${(await r.text()).slice(0,120)}）。`;
+  }
+  if(refFail){
+    const go=await new Promise(res=>askConfirm('参考图没有用上',refFail+'要改为不带参考图生成吗？锁脸和参考图都不会生效。',()=>res(true),()=>res(false)));
+    if(!go)throw Error(refFail+'已停止生成。');
+    refNote='本次没有使用参考图。';
+    r=null;
   }
   const body={model,prompt:promptStr,n:nVal,size:sizeVal};
   if(model.startsWith('gpt-image')){
@@ -3377,11 +3672,11 @@ async function gptGenerate(){
   }else{
     body.response_format='b64_json';
   }
-  if(!r||!r.ok){
+  if(!r){
     r=await fetch(base+'/images/generations',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
-      body:JSON.stringify(body)
+      body:JSON.stringify(body),signal:genAbort.signal
     });
   }
   if(!r.ok)throw Error('GPT API '+r.status+'：'+(await r.text()).slice(0,300));
@@ -3397,9 +3692,9 @@ async function gptGenerate(){
 
 async function novelGenerate(){
   const p=getActiveProfile('novel');
-  if(!p||!p.key)throw Error('请先在右上角 API 设置中配置并保存 NovelAI 方案。');
+  if(!p||!p.key)throw Error('请先在右上角设置中配置并保存 NovelAI 方案。');
   const model=p.selectedModel||'';
-  if(!model)throw Error('请先拉取或在 API 设置中添加一个 NovelAI 模型。');
+  if(!model)throw Error('请先拉取或在 设置中添加一个 NovelAI 模型。');
   const [w,h]=[$('naiWidth').value,$('naiHeight').value].map(Number);
   const protocol=p.protocol||((p.base||'').includes('novelai.net')?'novelai':'openai');
   if(protocol==='openai'){
@@ -3410,7 +3705,7 @@ async function novelGenerate(){
     const r=await fetch(base+'/images/generations',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
-      body:JSON.stringify(body)
+      body:JSON.stringify(body),signal:genAbort.signal
     });
     if(!r.ok)throw Error('Novel OpenAPI '+r.status+'：'+(await r.text()).slice(0,300));
     const j=await r.json();
@@ -3444,7 +3739,7 @@ async function novelGenerate(){
   const r=await fetch(naiUrl,{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
-    body:JSON.stringify(body)
+    body:JSON.stringify(body),signal:genAbort.signal
   });
   if(!r.ok)throw Error('NovelAI API '+r.status+'：'+(await r.text()).slice(0,300));
   const blob=await r.blob();
@@ -3467,6 +3762,12 @@ async function novelGenerate(){
   return urls;
 }
 
+function siteName(p){
+  if(!p)return '未记录';
+  let host='';
+  try{host=new URL(p.base).host}catch(e){}
+  return (p.name||'未命名方案')+(host?`（${host}）`:'');
+}
 function collectInfo(tab){
   const pick=(labelId,inputId)=>{
     if(!$(inputId).value.trim())return '无';
@@ -3475,17 +3776,28 @@ function collectInfo(tab){
   };
   const personas=(state.personas||[]).filter(p=>p.text?.trim()||p.images?.length||p.faceLock).map((p,i)=>p.name||'角色'+(i+1));
   return {
-    model:getActiveProfile(tab)?.selectedModel||'未记录',
+    site:siteName(getActiveProfile(tab==='gpt'?'gpt':'novel')),
+    model:getActiveProfile(tab==='gpt'?'gpt':'novel')?.selectedModel||'未记录',
     persona:personas.join('、')||'无',
+    world:getActiveWorlds().map(w=>w.name||'手动填写').join('、')||'无',
+    size:tab==='gpt'?resolveGptSize().size:`${$('naiWidth').value}x${$('naiHeight').value}`,
     scheme:tab==='gpt'?pick('gptPromptPresetLabel','prompt'):pick('naiArtistPresetLabel','naiArtist'),
     pose:tab==='gpt'?pick('gptPosePresetLabel','gptPose'):pick('naiPosePresetLabel','naiPose')
   };
 }
 
+let genAbort=null,refNote='';
+function setCancelVisible(on){document.querySelectorAll('.cancel-gen').forEach(b=>b.classList.toggle('hidden',!on))}
+document.addEventListener('click',e=>{if(e.target.closest('.cancel-gen'))genAbort?.abort()});
+
 async function generate(isReroll=false){
   const promptText=composedPrompt();
   if(!promptText.trim()){toast('请先填写提示词内容');return}
   pendingReroll=isReroll;
+  genAbort=new AbortController();
+  refNote='';
+  setCancelVisible(true);
+  $('status').dataset.ready='0';
   $('finishedBanner').classList.add('hidden');
   $('generate').disabled=true;
   $('rerollBtn').disabled=true;
@@ -3500,6 +3812,7 @@ async function generate(isReroll=false){
     const tab=state.tab;
     const info=collectInfo(tab);
     const urls=tab==='gpt'?await gptGenerate():await novelGenerate();
+    if(genAbort.signal.aborted)throw new DOMException('','AbortError');
     if(!urls.length)throw Error('没有获取到图片。');
     if(pendingReroll&&currentVersions.length){
       currentVersions.push(...urls);
@@ -3511,7 +3824,7 @@ async function generate(isReroll=false){
     lastPromptPayload=promptText;
     showVersion(versionIndex);
     urls.forEach(u=>saveHistory(u,promptText,tab,info));
-    const msg=`完成！本次生成 ${urls.length} 张图片。不满意可继续重 Roll，满意请点击“满意，结束”。`;
+    const msg=`完成！本次生成 ${urls.length} 张图片。不满意可继续重 Roll，满意请点击“满意，结束”。`+(hasRefInNovel?'NovelAI 没有使用参考图。':refNote);
     $('status').textContent=msg;
     $('status').className='status ok';
     $('stage2Status').textContent=msg;
@@ -3520,14 +3833,16 @@ async function generate(isReroll=false){
     toast(isReroll?'重 Roll 完成':'生成完成');
     showStage(2);
   }catch(e){
-    const errMsg=e.message||'生成失败';
+    const cancelled=genAbort.signal.aborted;
+    const errMsg=cancelled?'已取消本次生成。如果请求已经发到服务端，仍可能扣费。':(e.message||'生成失败');
     $('status').textContent=errMsg;
     $('status').className='status err';
     $('stage2Status').textContent=errMsg;
     $('stage2Status').className='status err';
-    toast('生成失败，请检查 API 设置');
+    toast(cancelled?'已取消':'生成失败');
   }finally{
     pendingReroll=false;
+    setCancelVisible(false);
     $('generate').disabled=false;
     $('rerollBtn').disabled=false;
     $('generateText').textContent='开始生成';
@@ -3704,49 +4019,275 @@ $('naiSize').onchange=()=>{
   if(v.includes('x')){const [w,h]=v.split('x');$('naiWidth').value=w;$('naiHeight').value=h}
 };
 
-/* Import / Export */
-async function exportAllData(){
-  toast('正在打包，图片多时请稍等…');
-  await _archiveChain;
-  const {history,...rest}=state;
-  const parts=[JSON.stringify(rest).slice(0,-1),',"history":['];
-  for(let i=0;i<history.length;i++){
-    parts.push((i?',':'')+JSON.stringify({...history[i],url:await fullImage(history[i])}));
-  }
-  parts.push(']}');
-  const blob=new Blob(parts,{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  const d=new Date();
-  const stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  a.download=`Image-${stamp}.json`;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-  toast('已导出全部数据');
+/* 自动保存第 1 步填写的内容 */
+const DRAFT_IDS=['prompt','gptNegative','gptPose','naiArtist','negative','naiPose','gptN','gptSize','gptWidth','gptHeight','gptQuality','gptBg','gptFormat','naiSampler','naiN','naiSteps','naiScale','naiSeed','naiSize','naiWidth','naiHeight','naiQuality','naiSmea'];
+const DRAFT_LABELS=['gptPromptPresetLabel','naiArtistPresetLabel','gptPosePresetLabel','naiPosePresetLabel'];
+function saveDraft(){
+  const values={},labels={};
+  DRAFT_IDS.forEach(id=>{const el=$(id);values[id]=el.type==='checkbox'?el.checked:el.value});
+  DRAFT_LABELS.forEach(id=>{const el=$(id);if(el.dataset.selectedId)labels[id]={id:el.dataset.selectedId,text:el.textContent}});
+  state.draft={values,labels};
+  persist();
 }
-$('globalExportBtn').onclick=exportAllData;
-$('globalImportBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
-  const f=e.target.files[0];
-  if(!f)return;
-  try{
-    const x=JSON.parse(await f.text());
-    const before=state.history||[];
-    hydrateState(x);
-    const keep=new Set(state.history.map(h=>h.id));
-    dropImages(before.filter(h=>!keep.has(h.id)));
-    persist();
-    queueArchive(state.history.slice());
-    renderHistory();
-    renderPersonaCards();
-    syncPresetDropdowns();
-    syncActiveModelsToWorkspace();
-    $('note').value=state.note||'';
-    toast('数据导入成功');
-  }catch(err){
-    toast('文件格式不正确');
+function restoreDraft(){
+  const d=state.draft;
+  if(!d)return;
+  DRAFT_IDS.forEach(id=>{
+    const el=$(id),v=d.values?.[id];
+    if(v===undefined)return;
+    if(el.type==='checkbox')el.checked=v;else el.value=v;
+  });
+  DRAFT_LABELS.forEach(id=>{const x=d.labels?.[id];if(x){$(id).dataset.selectedId=x.id;$(id).textContent=x.text}});
+}
+['input','change'].forEach(t=>$('main').addEventListener(t,e=>{if(DRAFT_IDS.includes(e.target.id))saveDraft()}));
+
+/* Import / Export */
+const MODULES={api:'API 设置',gpt_prompt:'GPT 提示词',novel_prompt:'Novel 提示词',artist:'画师串',pose:'姿势',persona:'人设',world:'世界书',history:'历史生图'};
+function setBackupStatus(msg,cls){const el=$('backupStatus');el.textContent=msg;el.className='status '+(cls||'')}
+function stamp(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function downloadParts(parts,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));
+  a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+async function historyJSON(){
+  await _archiveChain;
+  const list=state.history.slice(),out=[];
+  for(let i=0;i<list.length;i++)out.push((i?',':'')+JSON.stringify({...list[i],url:await fullImage(list[i])}));
+  return ['[',...out,']'];
+}
+function coreData(withKeys){
+  const {history,library,libraryGroups,...rest}=state;
+  const core=JSON.parse(JSON.stringify(rest));
+  if(!withKeys){
+    ['gpt','novel'].forEach(k=>(core.apiProfiles?.[k]||[]).forEach(p=>p.key=''));
+    if(core.settings){delete core.settings.gptKey;delete core.settings.naiKey}
   }
-  e.target.value='';
+  return core;
+}
+function apiData(withKeys){
+  const {apiProfiles,activeApiProfile}=coreData(withKeys);
+  return {apiProfiles,activeApiProfile};
+}
+async function moduleParts(k,withKeys=true){
+  if(k==='api')return [JSON.stringify({type:'imageStudioModules',...apiData(withKeys)})];
+  const groups=JSON.stringify({[k]:getTabGroups(k)});
+  if(k==='history')return [`{"type":"imageStudioModules","libraryGroups":${groups},"history":`,...await historyJSON(),'}'];
+  return [`{"type":"imageStudioModules","libraryGroups":${groups},"library":`,JSON.stringify({[k]:state.library[k]}),'}'];
+}
+async function fullParts(withKeys){
+  return [JSON.stringify({...coreData(withKeys),library:state.library,libraryGroups:state.libraryGroups}).slice(0,-1),',"history":',...await historyJSON(),'}'];
+}
+function selectedModules(){
+  const list=[...document.querySelectorAll('#moduleChecks input:checked')].map(x=>x.value);
+  if(!list.length)toast('请先勾选模块');
+  return list;
+}
+function applyFull(x){
+  if(!x||x.type==='imageStudioModules'||!x.library||!Array.isArray(x.history))throw Error('这不是完整备份文件，请用“导入所选”');
+  const keys={};
+  ['gpt','novel'].forEach(k=>(state.apiProfiles[k]||[]).forEach(p=>keys[p.id]=p.key));
+  const before=state.history||[];
+  hydrateState(x);
+  ['gpt','novel'].forEach(k=>state.apiProfiles[k].forEach(p=>{if(!p.key&&keys[p.id])p.key=keys[p.id]}));
+  const keep=new Set(state.history.map(h=>h.id));
+  dropImages(before.filter(h=>!keep.has(h.id)));
+  refreshAllUI();
+  persist();
+  queueArchive(state.history.slice());
+}
+function mergeModules(x,mods){
+  let added=0,updated=0,found=0;
+  mods.forEach(k=>{
+    if(k==='api'){
+      if(!x?.apiProfiles)return;
+      found++;
+      ['gpt','novel'].forEach(t=>(x.apiProfiles[t]||[]).forEach(p=>{
+        if(!p?.id)return;
+        const list=state.apiProfiles[t],n=list.findIndex(y=>y.id===p.id);
+        if(n<0){list.push({...p});added++}
+        else{list[n]={...p,key:p.key||list[n].key};updated++}
+        if(!state.activeApiProfile[t])state.activeApiProfile[t]=x.activeApiProfile?.[t]||p.id;
+      }));
+      return;
+    }
+    const src=k==='history'?x?.history:x?.library?.[k];
+    if(!Array.isArray(src))return;
+    found++;
+    const groups=getTabGroups(k);
+    (x.libraryGroups?.[k]||[]).forEach(g=>{if(g?.id&&!groups.some(y=>y.id===g.id))groups.push({id:String(g.id),name:String(g.name||'分组')})});
+    const target=k==='history'?state.history:state.library[k];
+    const fresh=[];
+    src.forEach(it=>{
+      if(!it||typeof it!=='object')return;
+      const item={...it,id:it.id||uid(k==='history'?'h':'lib')};
+      const n=target.findIndex(y=>y.id===item.id);
+      if(n<0){fresh.push(item);added++}
+      else if(k!=='history'){target[n]=item;updated++}
+    });
+    if(k==='history'){
+      state.history.push(...fresh);
+      state.history.sort((a,b)=>(b.date||0)-(a.date||0));
+      histSelected.clear();
+      queueArchive(fresh);
+    }else target.unshift(...fresh);
+  });
+  if(!found)throw Error('备份里没有勾选的模块');
+  persist();
+  syncPresetDropdowns();
+  updateLibCounts();
+  syncActiveModelsToWorkspace();
+  renderSettingsView();
+  return `已合并：新增 ${added} 条，更新 ${updated} 条`;
+}
+
+$('moduleChecks').innerHTML=Object.entries(MODULES).map(([k,v])=>`<label><input type="checkbox" value="${k}">${v}</label>`).join('');
+$('toggleModulesBtn').onclick=()=>{const all=[...document.querySelectorAll('#moduleChecks input')];const on=!all.every(x=>x.checked);all.forEach(x=>x.checked=on)};
+$('exportAllBtn').onclick=async()=>{
+  setBackupStatus('正在打包，图片多时请稍等…');
+  downloadParts(await fullParts(true),`Image-${stamp()}.json`);
+  markBackup('本地文件');
+  setBackupStatus('已导出全部数据','ok');
+};
+$('exportModBtn').onclick=async()=>{
+  const mods=selectedModules();if(!mods.length)return;
+  setBackupStatus('正在打包…');
+  const library={},libraryGroups={};
+  mods.filter(k=>k!=='api').forEach(k=>{libraryGroups[k]=getTabGroups(k);if(k!=='history')library[k]=state.library[k]});
+  const head=JSON.stringify({type:'imageStudioModules',library,libraryGroups,...(mods.includes('api')?apiData(true):{})}).slice(0,-1);
+  const parts=mods.includes('history')?[head,',"history":',...await historyJSON(),'}']:[head,'}'];
+  downloadParts(parts,`Image-模块-${stamp()}.json`);
+  setBackupStatus(`已导出 ${mods.length} 个模块`,'ok');
+};
+async function readJSONFile(e){
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return null;
+  try{return JSON.parse(await f.text())}catch(err){setBackupStatus('文件格式不正确','err');return null}
+}
+$('importAllBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const x=await readJSONFile(e);if(!x)return;
+  askConfirm('导入全部数据','现有内容会被这个备份覆盖，确定继续吗？',()=>{
+    try{applyFull(x);setBackupStatus('导入成功','ok')}catch(err){setBackupStatus(err.message,'err')}
+  });
+};
+$('importModBtn').onclick=()=>{if(selectedModules().length)$('importModFile').click()};
+$('importModFile').onchange=async e=>{
+  const x=await readJSONFile(e);if(!x)return;
+  try{setBackupStatus(mergeModules(x,selectedModules()),'ok')}catch(err){setBackupStatus(err.message,'err')}
+};
+
+/* GitHub 备份：每个模块单独存文件，大文件分片，一次提交完成 */
+const ghKey=storeKey+'_github', GH_DIR='image-studio-backup/', GH_PART=8*1024*1024;
+try{const g=JSON.parse(localStorage.getItem(ghKey)||'{}');$('ghRepo').value=g.repo||'';$('ghToken').value=g.token||''}catch(e){}
+const saveGh=()=>{try{localStorage.setItem(ghKey,JSON.stringify({repo:$('ghRepo').value.trim(),token:$('ghToken').value.trim()}))}catch(e){}};
+$('ghRepo').addEventListener('input',saveGh);$('ghToken').addEventListener('input',saveGh);
+async function gh(path,opt={},raw=false){
+  const repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/(\.git)?\/*$/,'');
+  const token=$('ghToken').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)throw Error('请填写仓库（用户名/仓库名）和 Token');
+  const r=await fetch('https://api.github.com/repos/'+repo+path,{cache:'no-store',...opt,headers:{'Authorization':'Bearer '+token,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  if(!r.ok){
+    const hint={401:'Token 无效或已过期',403:'Token 权限不足或请求太频繁',404:'找不到仓库，或 Token 没有权限',409:'仓库是空的，请先添加 README',422:'提交被拒绝，请重试'}[r.status]||'请求失败';
+    throw Error(`GitHub ${r.status}：${hint}`);
+  }
+  return raw?r.text():r.json();
+}
+const post=(path,body,method='POST')=>gh(path,{method,body:JSON.stringify(body)});
+async function ghHead(){
+  const info=await gh('');
+  const branch=info.default_branch;
+  const ref=await gh('/git/ref/heads/'+branch);
+  const commit=await gh('/git/commits/'+ref.object.sha);
+  const tree=await gh('/git/trees/'+commit.tree.sha+'?recursive=1');
+  return {info,branch,parent:ref.object.sha,treeSha:commit.tree.sha,files:tree.tree.filter(f=>f.type==='blob'&&f.path.startsWith(GH_DIR))};
+}
+function chunk(text){
+  const out=[];
+  for(let i=0;i<text.length;){
+    let end=Math.min(text.length,i+GH_PART);
+    const c=text.charCodeAt(end-1);
+    if(end<text.length&&c>=0xD800&&c<=0xDBFF)end--;
+    out.push(text.slice(i,end));i=end;
+  }
+  return out;
+}
+function ghBusy(on){$('ghUploadBtn').disabled=$('ghRestoreBtn').disabled=on}
+async function ghUpload(names,withKeys,head){
+  const tree=[];
+  for(const k of names){
+    setBackupStatus(`正在上传：${MODULES[k]||'设置与当前内容'}…`);
+    const parts=chunk(k==='core'?JSON.stringify(coreData(withKeys)):(await moduleParts(k,withKeys)).join(''));
+    const paths=[];
+    for(let n=0;n<parts.length;n++){
+      const blob=await post('/git/blobs',{content:parts[n],encoding:'utf-8'});
+      const path=`${GH_DIR}${k}.${String(n+1).padStart(3,'0')}.json`;
+      paths.push(path);
+      tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+    }
+    head.files.filter(f=>f.path.startsWith(GH_DIR+k+'.')&&!paths.includes(f.path)).forEach(f=>tree.push({path:f.path,mode:'100644',type:'blob',sha:null}));
+  }
+  const t=await post('/git/trees',{base_tree:head.treeSha,tree});
+  const c=await post('/git/commits',{message:'Image Studio backup '+new Date().toISOString(),tree:t.sha,parents:[head.parent]});
+  await post('/git/refs/heads/'+head.branch,{sha:c.sha},'PATCH');
+  setBackupStatus(`备份完成（${new Date().toLocaleString()}）`,'ok');
+}
+$('ghUploadBtn').onclick=async()=>{
+  const all=$('ghScope').value==='all';
+  const mods=all?Object.keys(MODULES):selectedModules();
+  if(!mods.length)return;
+  const names=all?['core',...mods]:mods, withKeys=$('ghKeys').checked;
+  const fail=e=>setBackupStatus(e.message||'上传失败','err');
+  ghBusy(true);
+  try{
+    setBackupStatus('正在连接 GitHub…');
+    const head=await ghHead();
+    if(!head.info.private){
+      const go=await new Promise(res=>askConfirm('这是公开仓库','任何人都能看到备份里的提示词和图片'+(withKeys?'以及 API Key':'')+'。仍要上传吗？',()=>res(true),()=>res(false)));
+      if(!go){setBackupStatus('已取消上传');return}
+    }
+    await ghUpload(names,withKeys,head);
+    if(all)markBackup('GitHub');
+  }catch(e){fail(e)}
+  finally{ghBusy(false)}
+};
+$('ghRestoreBtn').onclick=async()=>{
+  const all=$('ghScope').value==='all';
+  const mods=all?Object.keys(MODULES).filter(k=>k!=='api'):selectedModules();
+  if(!mods.length)return;
+  ghBusy(true);
+  try{
+    setBackupStatus('正在读取 GitHub 备份…');
+    const head=await ghHead();
+    const read=async k=>{
+      const files=head.files.filter(f=>f.path.startsWith(GH_DIR+k+'.')).sort((a,b)=>a.path.localeCompare(b.path));
+      if(!files.length)return null;
+      let text='';
+      for(const f of files)text+=await gh('/git/blobs/'+f.sha,{},true);
+      return JSON.parse(text);
+    };
+    const data={library:{},libraryGroups:{}},missing=[];
+    for(const k of mods){
+      setBackupStatus(`正在下载：${MODULES[k]}…`);
+      const x=await read(k)||(k==='api'?await read('core'):null);
+      if(!x){missing.push(MODULES[k]);continue}
+      if(k==='api'){data.apiProfiles=x.apiProfiles;data.activeApiProfile=x.activeApiProfile;continue}
+      Object.assign(data.libraryGroups,x.libraryGroups);
+      if(k==='history')data.history=x.history;else Object.assign(data.library,x.library);
+    }
+    if(all){
+      const core=await read('core');
+      if(!core||missing.length)throw Error('仓库里还没有完整备份，请改用“上面勾选的模块”');
+      const api=await read('api');
+      if(api){data.apiProfiles=api.apiProfiles;data.activeApiProfile=api.activeApiProfile}
+      setBackupStatus('下载完成，等待确认');
+      askConfirm('从 GitHub 恢复全部','现有内容会被 GitHub 上的备份覆盖，确定继续吗？',()=>{
+        try{applyFull({...core,...data});setBackupStatus('恢复成功','ok')}catch(err){setBackupStatus(err.message,'err')}
+      });
+    }else setBackupStatus(mergeModules(data,mods)+(missing.length?`；仓库里没有：${missing.join('、')}`:''),'ok');
+  }catch(e){setBackupStatus(e.message||'恢复失败','err')}
+  finally{ghBusy(false)}
 };
 
 /* Full-Screen Textarea Editor & Auto Expand Buttons */
@@ -3869,9 +4410,12 @@ function enhanceTextareas(root=document){
 
 /* Init */
 function refreshAllUI(){
+  renderBackupReminder();
+  restoreDraft();
   switchTab(state.tab||'gpt');
   renderHistory();
   renderPersonaCards();
+  renderWorldCards();
   syncPresetDropdowns();
   syncActiveModelsToWorkspace();
   updateLibCounts();
@@ -3884,9 +4428,9 @@ let _viewing=null,_viewSrc='';
 async function openHistViewer(h){
   _viewing=h;_viewSrc='';
   const i=h.info||{};
-  const rows=h.info?[['模型',i.model],['人设',i.persona],[h.tab==='gpt'?'提示词方案':'画师串',i.scheme],['姿势动作',i.pose]]:[['说明','这张是旧版本生成的，没有记录详细信息']];
+  const rows=h.info?[['站子',i.site||'未记录'],['模型',i.model],['人设',i.persona],['世界书',i.world||'无'],['尺寸',i.size||'未记录'],[h.tab==='gpt'?'提示词方案':'画师串',i.scheme],['姿势动作',i.pose]]:[['说明','这张是旧版本生成的，没有记录详细信息']];
   rows.push(['类型',(h.tab||'').toUpperCase()],['时间',h.date?new Date(h.date).toLocaleString():'未知']);
-  $('histViewInfo').innerHTML=rows.map(([k,v])=>`<div style="display:flex;gap:12px;padding:5px 0;font-size:13px"><span style="color:#888;flex:0 0 70px">${k}</span><span style="word-break:break-all">${esc(v)}</span></div>`).join('');
+  $('histViewInfo').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('');
   $('histViewImg').src=h.thumb||h.url;
   $('histViewSave').disabled=true;
   $('histViewer').style.display='flex';
@@ -3916,6 +4460,230 @@ $('histViewSave').onclick=async()=>{
   }catch(e){
     if(e.name!=='AbortError')toast('保存失败，请长按图片保存');
   }
+};
+
+/* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
+const CHANGELOG=[
+  {version:'1.4.1',date:'2026-12-30',items:[
+    '文件夹里编辑、保存、取消后停在原来那一条，不再跳到很远的地方'
+  ]},
+  {version:'1.4.0',date:'2026-12-30',items:[
+    '历史图片可以直接设为角色参考图',
+    '数据备份里显示存储占用和上次备份时间',
+    '超过 7 天没有完整备份会提醒'
+  ]},
+  {version:'1.3.4',date:'2026-12-30',items:[
+    '第 1 步的角色人设可以直接手动填写'
+  ]},
+  {version:'1.3.3',date:'2026-12-30',items:[
+    '按模块备份增加“API 设置”',
+    'API Key 说明移到 API 面板里',
+    '设置页面板标题字号调小'
+  ]},
+  {version:'1.3.2',date:'2026-12-30',items:[
+    '更新弹窗换了新样式',
+    '弹窗里可以直接查看往期更新'
+  ]},
+  {version:'1.3.1',date:'2026-12-30',items:[
+    '生成结果和历史图片点一下可放大查看，支持双指缩放、双击和拖动'
+  ]},
+  {version:'1.3.0',date:'2026-12-30',items:[
+    '图片详情改为大图为主，并记录生图用的站子',
+    '“API 设置”改为“设置”，面板可展开收起并记住状态',
+    '导入导出移到“数据备份”：全部、按模块、GitHub 备份',
+    '新增更新日志、当前版本检查和强制刷新'
+  ]},
+  {version:'1.2.0',date:'2026-12-30',items:[
+    '参考图用不上时会先问你，不再悄悄改成纯文字生图',
+    '提示词、动作和生成参数会自动保存，刷新不丢',
+    '生成中可以取消'
+  ]},
+  {version:'1.1.0',date:'2026-12-30',items:[
+    '新增“世界书”：第 1 步和文件夹里都能填写，可搜索选择，添加后生图会读取',
+    '尺寸按正方形 / 横屏 / 竖屏分组',
+    'GPT 生图新增自定义尺寸，会读取动作提示词里的尺寸或比例',
+    '以后每次更新会弹窗说明',
+    '页面底部留白缩短'
+  ]}
+];
+const APP_VERSION=CHANGELOG[0].version;
+const updateItems=c=>`<ul class="update-list">${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+let updateShowingHistory=false;
+function renderUpdateSheet(){
+  const c=CHANGELOG[0],h=updateShowingHistory;
+  $('updateEyebrow').textContent=h?'CHANGELOG':"WHAT'S NEW";
+  $('updateTitle').textContent=h?'往期更新':'v'+c.version;
+  $('updateDate').textContent=h?`共 ${CHANGELOG.length-1} 个版本`:c.date+' 更新';
+  $('updateBody').innerHTML=h?CHANGELOG.slice(1).map(x=>`<div class="up-ver">v${x.version}<span>${x.date}</span></div>${updateItems(x)}`).join(''):updateItems(c);
+  $('updateHistoryBtn').textContent=h?'返回本次更新':'查看往期更新';
+  $('updateBody').scrollTop=0;
+}
+function showUpdateNotes(){
+  updateShowingHistory=false;
+  renderUpdateSheet();
+  $('updateModal').classList.add('show');
+}
+$('updateHistoryBtn').onclick=()=>{updateShowingHistory=!updateShowingHistory;renderUpdateSheet()};
+function closeUpdateNotes(){
+  $('updateModal').classList.remove('show');
+  try{localStorage.setItem(storeKey+'_seenVersion',APP_VERSION)}catch(e){}
+}
+$('updateOk').onclick=closeUpdateNotes;
+$('updateClose').onclick=closeUpdateNotes;
+$('updateModal').addEventListener('click',e=>{if(e.target===$('updateModal'))closeUpdateNotes()});
+$('versionBtn').textContent='v'+APP_VERSION;
+$('versionBtn').onclick=showUpdateNotes;
+let _seenVersion='';
+try{_seenVersion=localStorage.getItem(storeKey+'_seenVersion')||''}catch(e){}
+if(_seenVersion!==APP_VERSION)showUpdateNotes();
+
+/* 设置页面板：记住展开状态 */
+const panelKey=storeKey+'_panels';
+let openPanels={};
+try{openPanels=JSON.parse(localStorage.getItem(panelKey)||'{}')}catch(e){}
+document.querySelectorAll('details[data-panel]').forEach(d=>{
+  d.open=!!openPanels[d.dataset.panel];
+  d.addEventListener('toggle',()=>{openPanels[d.dataset.panel]=d.open;try{localStorage.setItem(panelKey,JSON.stringify(openPanels))}catch(e){}});
+});
+
+$('changelogList').innerHTML=CHANGELOG.map(c=>`<div class="log-item"><strong>v${c.version}</strong> <span class="subtle">${c.date}</span><ul>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+$('currentVersion').textContent='v'+APP_VERSION;
+function newer(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
+$('checkUpdateBtn').onclick=async()=>{
+  const el=$('updateStatus');
+  el.textContent='正在检查…';el.className='status';
+  try{
+    const u=new URL(location.href);u.hash='';u.searchParams.set('_check',Date.now());
+    const r=await fetch(u,{cache:'no-store'});
+    if(!r.ok)throw Error();
+    const m=(await r.text()).match(/const CHANGELOG=\[\s*\{version:'([\d.]+)'/);
+    if(!m)throw Error();
+    if(newer(m[1],APP_VERSION)){el.textContent=`有新版本 v${m[1]}，请点“强制刷新”。`;el.className='status err'}
+    else{el.textContent='当前链接上已经是最新版。';el.className='status ok'}
+  }catch(e){el.textContent='检查失败：请确认网络正常，并且是通过网址打开的。';el.className='status err'}
+};
+$('forceRefreshBtn').onclick=async()=>{
+  $('updateStatus').textContent='正在刷新…';
+  try{
+    if(window.caches)for(const k of await caches.keys())await caches.delete(k);
+    await fetch(location.href,{cache:'reload'});
+  }catch(e){}
+  location.reload();
+};
+
+/* 放大查看 */
+const zoom={k:1,x:0,y:0,pts:new Map(),lastTap:0,moved:false};
+function applyZoom(){
+  const img=$('zoomImg'),box=$('zoomViewer');
+  zoom.k=Math.min(6,Math.max(1,zoom.k));
+  const mx=Math.max(0,(img.offsetWidth*zoom.k-box.clientWidth)/2),my=Math.max(0,(img.offsetHeight*zoom.k-box.clientHeight)/2);
+  zoom.x=Math.min(mx,Math.max(-mx,zoom.x));zoom.y=Math.min(my,Math.max(-my,zoom.y));
+  img.style.transform=`translate(${zoom.x}px,${zoom.y}px) scale(${zoom.k})`;
+}
+function zoomAt(k,cx,cy){
+  k=Math.min(6,Math.max(1,k));
+  const r=$('zoomViewer').getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;
+  zoom.x=px-(px-zoom.x)*k/zoom.k;zoom.y=py-(py-zoom.y)*k/zoom.k;zoom.k=k;
+  applyZoom();
+}
+function openZoom(src){
+  if(!src)return;
+  Object.assign(zoom,{k:1,x:0,y:0,lastTap:0});zoom.pts.clear();
+  $('zoomImg').src=src;$('zoomImg').style.transform='';
+  $('zoomViewer').classList.add('show');
+}
+function closeZoom(){$('zoomViewer').classList.remove('show');$('zoomImg').removeAttribute('src')}
+$('zoomClose').onclick=closeZoom;
+$('preview').addEventListener('click',e=>{if(e.target.tagName==='IMG')openZoom(currentImage)});
+$('histViewImg').onclick=()=>openZoom($('histViewImg').src);
+(()=>{
+  const box=$('zoomViewer');
+  const pair=()=>{const [a,b]=[...zoom.pts.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  box.addEventListener('pointerdown',e=>{
+    if(e.target===$('zoomClose'))return;
+    box.setPointerCapture(e.pointerId);
+    if(!zoom.pts.size)zoom.moved=false;
+    zoom.pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
+  });
+  box.addEventListener('pointermove',e=>{
+    const p=zoom.pts.get(e.pointerId);
+    if(!p)return;
+    const before=zoom.pts.size===2?pair():null,dx=e.clientX-p.x,dy=e.clientY-p.y;
+    p.x=e.clientX;p.y=e.clientY;
+    if(Math.hypot(p.x-p.sx,p.y-p.sy)>8)zoom.moved=true;
+    if(before){
+      zoom.moved=true;
+      const now=pair();
+      zoom.x+=now.x-before.x;zoom.y+=now.y-before.y;
+      zoomAt(zoom.k*now.d/(before.d||1),now.x,now.y);
+    }else if(zoom.pts.size===1){zoom.x+=dx;zoom.y+=dy;applyZoom()}
+  });
+  box.addEventListener('pointerup',e=>{
+    if(!zoom.pts.delete(e.pointerId)||zoom.pts.size||zoom.moved)return;
+    const t=Date.now();
+    if(t-zoom.lastTap<320){zoom.lastTap=0;zoomAt(zoom.k>1?1:2.5,e.clientX,e.clientY)}
+    else zoom.lastTap=t;
+  });
+  box.addEventListener('pointercancel',e=>zoom.pts.delete(e.pointerId));
+  box.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoom.k*(e.deltaY<0?1.15:.87),e.clientX,e.clientY)},{passive:false});
+})();
+
+/* 历史图设为参考图 */
+let _refSrc='';
+$('histViewRef').onclick=()=>{
+  if(!_viewSrc){toast('图片还在读取，请稍等');return}
+  _refSrc=_viewSrc;
+  $('refTargets').innerHTML=(state.personas||[]).map((p,i)=>`<button type="button" class="secondary" data-ref-target="${esc(p.id)}">角色 ${i+1} · ${esc(p.name||'未命名角色')}（${(p.images||[]).length} 张图）</button>`).join('')+'<button type="button" class="primary" data-ref-target="">＋ 新建角色</button>';
+  $('refModal').classList.add('show');
+};
+$('refCancel').onclick=()=>$('refModal').classList.remove('show');
+$('refModal').addEventListener('click',e=>{if(e.target===$('refModal'))$('refModal').classList.remove('show')});
+$('refTargets').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-ref-target]');
+  if(!btn)return;
+  $('refModal').classList.remove('show');
+  try{
+    const blob=_refSrc.startsWith('data:')?dataUriToBlob(_refSrc):await (await fetch(_refSrc)).blob();
+    const img=await compressImage(blob);
+    let p=state.personas.find(x=>x.id===btn.dataset.refTarget);
+    if(!p){p={id:uid('p'),name:'',text:'',images:[],faceLock:false,manual:true};state.personas.push(p)}
+    p.images=[...(p.images||[]),img];
+    persist();
+    renderPersonaCards();
+    const total=getActivePersonaRefImages().length;
+    toast(total>4?`已添加。共 ${total} 张参考图，只会发送前 4 张`:'已加到第 1 步的参考图');
+  }catch(err){toast('这张图读取不了，请保存到相册后用“＋ 参考图”上传')}
+});
+
+/* 备份提醒与存储占用 */
+const backupKey=storeKey+'_lastBackup', snoozeKey=storeKey+'_backupSnooze', DAY=86400000;
+function readLocal(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function writeLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function markBackup(how){writeLocal(backupKey,{time:Date.now(),how});renderBackupInfo();renderBackupReminder()}
+function fmtSize(n){return n>=1073741824?(n/1073741824).toFixed(1)+' GB':(n/1048576).toFixed(1)+' MB'}
+async function renderBackupInfo(){
+  const last=readLocal(backupKey);
+  const base=`历史图 ${(state.history||[]).length} 张 · ${last?`上次完整备份：${new Date(last.time).toLocaleDateString()}（${last.how}）`:'还没有完整备份过'}`;
+  $('backupInfo').textContent=base;
+  try{
+    const {usage,quota}=await navigator.storage.estimate();
+    $('backupInfo').textContent=`已占用 ${fmtSize(usage)}，浏览器上限约 ${fmtSize(quota)} · ${base}`;
+  }catch(e){}
+}
+function renderBackupReminder(){
+  const last=readLocal(backupKey);
+  const count=(state.history||[]).length+Object.values(state.library||{}).reduce((n,a)=>n+a.length,0);
+  const days=last?Math.floor((Date.now()-last.time)/DAY):0;
+  const due=count>0&&(last?days>=7:count>=5)&&Date.now()>(readLocal(snoozeKey)||0);
+  $('backupRemind').classList.toggle('hidden',!due);
+  if(due)$('backupRemindText').textContent=last?`已经 ${days} 天没备份了`:'数据还没有备份过';
+}
+$('backupLaterBtn').onclick=()=>{writeLocal(snoozeKey,Date.now()+DAY);renderBackupReminder()};
+$('backupGoBtn').onclick=()=>{
+  showView('settings');
+  const d=document.querySelector('details[data-panel=backup]');
+  d.open=true;
+  setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),350);
 };
 
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
