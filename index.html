@@ -1152,8 +1152,14 @@ button{cursor:pointer}
 .mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .mod-grid label{display:flex;align-items:center;gap:7px;font-size:13px;background:#f7f7f7;border-radius:8px;padding:7px 9px}
 .mod-grid input,.facelock-row input{accent-color:#222}
-.log-item{margin-bottom:12px;font-size:13px}
-.log-item ul{margin:4px 0 0;padding-left:18px;color:#555}
+.log-day{border-top:1px solid #eee}
+.log-day:first-child{border-top:0}
+.log-day>summary,.fold .log-day>summary{display:flex;align-items:center;gap:8px;padding:11px 0;font-size:14px;font-weight:800;cursor:pointer;list-style:none}
+.log-day>summary::-webkit-details-marker{display:none}
+.log-day>summary span{font-size:11px;font-weight:500;color:#999}
+.log-day>summary:after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #999;border-bottom:2px solid #999;transform:rotate(45deg);transition:transform .15s}
+.log-day[open]>summary:after{transform:rotate(225deg)}
+.log-day .up-ver{font-size:13.5px;margin:8px 0 2px}
 #histViewer{position:fixed;inset:0;z-index:150;background:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
 .hv-img{flex:1;min-height:0;width:100%;object-fit:contain}
 .hv-panel{color:#ddd;max-width:560px;width:100%;margin:8px auto 0;flex:none}
@@ -4008,23 +4014,73 @@ async function idbDel(key){
     tx.onerror=()=>rej(tx.error);
   });
 }
-function makeThumb(src){
-  return new Promise(resolve=>{
-    const img=new Image();
-    if(!src.startsWith('data:'))img.crossOrigin='anonymous';
-    img.onload=()=>{
+/* 画布是否完全没画上（iOS 内存紧张时 drawImage 会静默失败，导出成 JPEG 就是纯黑） */
+function drawInto(img,w,h){
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  x.drawImage(img,0,0,w,h);
+  return {c,x};
+}
+function freeCanvas(c){c.width=c.height=0}
+async function makeThumbOnce(src){
+  const img=new Image();
+  if(!src.startsWith('data:'))img.crossOrigin='anonymous';
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=src});
+  if(img.decode)await img.decode().catch(()=>{});
+  const k=Math.min(1,320/Math.max(img.width,img.height));
+  const {c,x}=drawInto(img,Math.max(1,Math.round(img.width*k)),Math.max(1,Math.round(img.height*k)));
+  try{
+    const d=x.getImageData(0,0,c.width,c.height).data;
+    let drawn=false;
+    for(let i=3;i<d.length;i+=4)if(d[i]){drawn=true;break}
+    if(!drawn)return '';
+    /* 透明图垫白底，否则 JPEG 里透明部分会变黑 */
+    x.globalCompositeOperation='destination-over';
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    const out=c.toDataURL('image/jpeg',0.75);
+    return out.startsWith('data:image/jpeg')?out:'';
+  }finally{freeCanvas(c)}
+}
+async function makeThumb(src){
+  for(let n=0;n<3;n++){
+    try{const t=await makeThumbOnce(src);if(t)return t}catch(e){}
+    await new Promise(r=>setTimeout(r,200*(n+1)));
+  }
+  return '';
+}
+async function isBlackThumb(src){
+  const img=new Image();
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=src});
+  const {c,x}=drawInto(img,24,24);
+  const d=x.getImageData(0,0,24,24).data;
+  freeCanvas(c);
+  if(!d[3])return null;
+  for(let i=0;i<d.length;i+=4)if(d[i]>8||d[i+1]>8||d[i+2]>8)return false;
+  return true;
+}
+/* 修复以前生成坏掉的黑色缩略图：从原图重新做一张 */
+function repairThumbs(){
+  _archiveChain=_archiveChain.then(async()=>{
+    let changed=false,fixed=false;
+    for(const h of state.history.slice()){
+      if(!h.thumb||h.url||h.thumbChecked)continue;
       try{
-        const k=Math.min(1,320/Math.max(img.width,img.height));
-        const c=document.createElement('canvas');
-        c.width=Math.max(1,Math.round(img.width*k));
-        c.height=Math.max(1,Math.round(img.height*k));
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        resolve(c.toDataURL('image/jpeg',0.75));
-      }catch(e){resolve('')}
-    };
-    img.onerror=()=>resolve('');
-    img.src=src;
-  });
+        const black=await isBlackThumb(h.thumb);
+        if(black===null)continue;
+        if(black){
+          const full=await idbGet(imgKey(h.id));
+          const t=full?await makeThumb(full):'';
+          if(!t)continue;
+          h.thumb=t;fixed=true;
+        }
+        h.thumbChecked=1;changed=true;
+      }catch(e){}
+    }
+    if(changed)persist();
+    if(fixed)renderHistory();
+  }).catch(()=>{});
+  return _archiveChain;
 }
 let _archiveChain=Promise.resolve(),_archiveWarned=false;
 function queueArchive(entries){
@@ -4548,6 +4604,10 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.5',date:'2026-12-30',items:[
+    '修复历史生图缩略图变黑，已经变黑的会自动重新生成',
+    '更新日志按日期分组'
+  ]},
   {version:'1.4.4',date:'2026-12-30',items:[
     '修复文件夹页底部出现白条'
   ]},
@@ -4602,13 +4662,18 @@ const CHANGELOG=[
 ];
 const APP_VERSION=CHANGELOG[0].version;
 const updateItems=c=>`<ul class="update-list">${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+function logByDate(list){
+  const days=new Map();
+  list.forEach(c=>{if(!days.has(c.date))days.set(c.date,[]);days.get(c.date).push(c)});
+  return [...days].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,vers],i)=>`<details class="log-day"${i?'':' open'}><summary>${date}<span>${vers.length} 个版本</span></summary>${vers.map(c=>`<div class="up-ver">v${c.version}</div>${updateItems(c)}`).join('')}</details>`).join('');
+}
 let updateShowingHistory=false;
 function renderUpdateSheet(){
   const c=CHANGELOG[0],h=updateShowingHistory;
   $('updateEyebrow').textContent=h?'CHANGELOG':"WHAT'S NEW";
   $('updateTitle').textContent=h?'往期更新':'v'+c.version;
   $('updateDate').textContent=h?`共 ${CHANGELOG.length-1} 个版本`:c.date+' 更新';
-  $('updateBody').innerHTML=h?CHANGELOG.slice(1).map(x=>`<div class="up-ver">v${x.version}<span>${x.date}</span></div>${updateItems(x)}`).join(''):updateItems(c);
+  $('updateBody').innerHTML=h?logByDate(CHANGELOG.slice(1)):updateItems(c);
   $('updateHistoryBtn').textContent=h?'返回本次更新':'查看往期更新';
   $('updateBody').scrollTop=0;
 }
@@ -4640,7 +4705,7 @@ document.querySelectorAll('details[data-panel]').forEach(d=>{
   d.addEventListener('toggle',()=>{openPanels[d.dataset.panel]=d.open;try{localStorage.setItem(panelKey,JSON.stringify(openPanels))}catch(e){}});
 });
 
-$('changelogList').innerHTML=CHANGELOG.map(c=>`<div class="log-item"><strong>v${c.version}</strong> <span class="subtle">${c.date}</span><ul>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+$('changelogList').innerHTML=logByDate(CHANGELOG);
 $('currentVersion').textContent='v'+APP_VERSION;
 function newer(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 $('checkUpdateBtn').onclick=async()=>{
@@ -4788,6 +4853,7 @@ loadFromIDB().then(found=>{
   if(found){
     refreshAllUI();
     queueArchive(state.history.slice());
+    repairThumbs();
   }else{
     // Migrate existing localStorage data into IndexedDB silently
     openIDB().then(()=>idbSet(idbKey,state)).then(()=>queueArchive(state.history.slice())).catch(()=>{});
