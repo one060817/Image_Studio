@@ -20,7 +20,7 @@
   --line:#e2e2e2;
   --accent:#222;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;background:#fff;overflow-x:hidden;max-width:100%}
 body{
   margin:0;
@@ -4548,6 +4548,9 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.3',date:'2026-12-30',items:[
+    '去掉点击时出现的灰黑色方块'
+  ]},
   {version:'1.4.2',date:'2026-12-30',items:[
     '修复文件夹页高度忽长忽短、上下滑动回弹',
     '设置里新增“文件夹排序”'
