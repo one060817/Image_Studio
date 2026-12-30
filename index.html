@@ -1233,9 +1233,9 @@ button{cursor:pointer}
 .backup-remind span{flex:1;min-width:0}
 
 /* 文件夹页：整页锁定为屏幕高度，只让纸页内部滚动 */
-html.lib-lock,html.lib-lock body{overflow:hidden;overscroll-behavior:none}
-html.lib-lock{scroll-behavior:auto}
-html.lib-lock body{position:fixed;top:0;left:0;right:0;width:100%;height:100vh;height:var(--app-h,100dvh)}
+/* 不能给整页加 overflow:hidden 或 position:fixed，否则 iOS 主屏幕模式会把底部裁成白条 */
+html.lib-lock{scroll-behavior:auto;overscroll-behavior:none;height:var(--app-h,100dvh);min-height:var(--app-h,100dvh)}
+html.lib-lock body{overscroll-behavior:none;height:var(--app-h,100dvh)}
 html.lib-lock .app{height:calc(100% - 20px);display:flex;flex-direction:column}
 html.lib-lock .top,html.lib-lock .footer,html.lib-lock .binder-tabs{flex:none}
 html.lib-lock #libraryView,html.lib-lock .binder-layout{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
@@ -4548,6 +4548,9 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.4',date:'2026-12-30',items:[
+    '修复文件夹页底部出现白条'
+  ]},
   {version:'1.4.3',date:'2026-12-30',items:[
     '去掉点击时出现的灰黑色方块'
   ]},
