@@ -1636,6 +1636,13 @@ html.lib-lock .binder-sheet:has(input:not([type=checkbox]):focus,textarea:focus)
           <div class="hint" style="margin-top:12px">API Key 与方案保存在当前浏览器本地，请勿在公共设备使用。</div>
         </div>
       </details>
+      <details class="profile-card fold" data-panel="bg">
+        <summary><span class="paneltitle">后台播放</span><span class="fold-arrow" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <label class="toggleline"><span>后台播放（静音）</span><input type="checkbox" id="bgAudio"></label>
+          <div class="hint">静音播放只在生成期间进行，尽量让切到后台后请求不中断，系统仍可能暂停页面；开启后可能会打断正在播放的音乐。</div>
+        </div>
+      </details>
       <details class="profile-card fold" data-panel="liborder">
         <summary><span class="paneltitle">文件夹排序</span><span class="fold-arrow" aria-hidden="true"></span></summary>
         <div class="fold-body">
@@ -2900,6 +2907,46 @@ $('libSearchInput').addEventListener('input',()=>{
   renderLibraryView();
 });
 
+/* 只增删有变化的格子，已经显示的图片不重建，避免闪屏 */
+function renderHistGrid(rows){
+  const box=$('libList');
+  let grid=box.querySelector('.hist-lib-grid');
+  if(!grid){box.innerHTML='<div class="hist-lib-grid"></div>';grid=box.firstChild}
+  const shown=rows.slice(0,histLimit);
+  shown.forEach(({h})=>{if(!h.id)h.id=uid('h')});
+  const keep=new Set(shown.map(({h})=>h.id));
+  const old=new Map();
+  [...grid.children].forEach(el=>{if(keep.has(el.dataset.histId))old.set(el.dataset.histId,el);else el.remove()});
+  shown.forEach(({h,idx},n)=>{
+    let el=old.get(h.id);
+    if(!el){
+      el=document.createElement('div');
+      el.dataset.histId=h.id;
+      el.innerHTML=`<img loading="lazy" alt="历史生图"><span class="hist-lib-tag">${esc((h.tab||'IMG').toUpperCase())}</span>`;
+    }
+    const picked=histSelected.has(idx);
+    el.className='hist-lib-item'+(picked?' picked':'');
+    el.dataset.histIdx=idx;
+    const img=el.querySelector('img'),src=h.thumb||h.url;
+    img.dataset.histTap=idx;
+    if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+    let ctl=el.querySelector('.hist-lib-check,.hist-lib-del');
+    const cls=histBatchMode?'hist-lib-check':'hist-lib-del';
+    if(!ctl||ctl.className!==cls){
+      ctl?.remove();
+      ctl=document.createElement(histBatchMode?'span':'button');
+      ctl.className=cls;
+      if(!histBatchMode){ctl.type='button';ctl.textContent='×';ctl.setAttribute('aria-label','删除')}
+      el.appendChild(ctl);
+    }
+    if(histBatchMode)ctl.textContent=picked?'✓':'';
+    else ctl.dataset.histDel=idx;
+    if(grid.children[n]!==el)grid.insertBefore(el,grid.children[n]||null);
+  });
+  box.querySelector('[data-hist-more]')?.remove();
+  if(rows.length>histLimit)box.insertAdjacentHTML('beforeend',`<button type="button" class="secondary" data-hist-more="1" style="width:100%;margin-top:12px">加载更多（还有 ${rows.length-histLimit} 张）</button>`);
+}
+
 function renderLibraryView(){
   parkLibEditor();
   updateLibCounts();
@@ -2959,14 +3006,7 @@ function renderLibraryView(){
       $('libList').innerHTML=`<div class="hint" style="padding:36px 4px;text-align:center">${allHist.length?'当前分组下暂无图片。':'暂无历史生图记录，去工作台生成一张吧。'}</div>`;
       return;
     }
-    $('libList').innerHTML='<div class="hist-lib-grid">'+filteredHist.slice(0,histLimit).map(({h,idx})=>{
-      const picked=histSelected.has(idx);
-      return `<div class="hist-lib-item ${picked?'picked':''}" data-hist-idx="${idx}">
-        <img src="${h.thumb||h.url}" data-hist-tap="${idx}" loading="lazy" decoding="async" alt="历史生图">
-        ${histBatchMode?`<span class="hist-lib-check">${picked?'✓':''}</span>`:`<button type="button" class="hist-lib-del" data-hist-del="${idx}" aria-label="删除">×</button>`}
-        <span class="hist-lib-tag">${esc((h.tab||'IMG').toUpperCase())}</span>
-      </div>`;
-    }).join('')+'</div>'+(filteredHist.length>histLimit?`<button type="button" class="secondary" data-hist-more="1" style="width:100%;margin-top:12px">加载更多（还有 ${filteredHist.length-histLimit} 张）</button>`:'');
+    renderHistGrid(filteredHist);
     return;
   }
 
@@ -3949,6 +3989,7 @@ async function generate(isReroll=false){
   genAbort=new AbortController();
   refNote='';
   setCancelVisible(true);
+  keepAlive(true);
   $('status').dataset.ready='0';
   $('finishedBanner').classList.add('hidden');
   $('generate').disabled=true;
@@ -3963,9 +4004,12 @@ async function generate(isReroll=false){
   try{
     const tab=state.tab;
     const info=collectInfo(tab);
-    const urls=tab==='gpt'?await gptGenerate():await novelGenerate();
+    const wanted=Number($(tab==='gpt'?'gptN':'naiN').value)||1;
+    const urls=[...new Set(tab==='gpt'?await gptGenerate():await novelGenerate())];
     if(genAbort.signal.aborted)throw new DOMException('','AbortError');
     if(!urls.length)throw Error('没有获取到图片。');
+    const extra=urls.length>wanted?`你选的是 ${wanted} 张，接口实际返回了 ${urls.length} 张，已全部保留。`:'';
+    info.count=`选 ${wanted} / 返回 ${urls.length}`;
     if(pendingReroll&&currentVersions.length){
       currentVersions.push(...urls);
     }else{
@@ -3976,7 +4020,7 @@ async function generate(isReroll=false){
     lastPromptPayload=promptText;
     showVersion(versionIndex);
     urls.forEach(u=>saveHistory(u,promptText,tab,info));
-    const msg=`完成！本次生成 ${urls.length} 张图片。不满意可继续重 Roll，满意请点击“满意，结束”。`+(hasRefInNovel?'NovelAI 没有使用参考图。':refNote);
+    const msg=`完成！本次生成 ${urls.length} 张图片。不满意可继续重 Roll，满意请点击“满意，结束”。`+(hasRefInNovel?'NovelAI 没有使用参考图。':refNote)+extra;
     $('status').textContent=msg;
     $('status').className='status ok';
     $('stage2Status').textContent=msg;
@@ -3993,6 +4037,7 @@ async function generate(isReroll=false){
     $('stage2Status').className='status err';
     toast(cancelled?'已取消':'生成失败');
   }finally{
+    keepAlive(false);
     pendingReroll=false;
     setCancelVisible(false);
     $('generate').disabled=false;
@@ -4690,6 +4735,30 @@ function enhanceTextareas(root=document){
   });
 }
 
+/* 后台静音播放（开关只存本机） */
+const bgKey=storeKey+'_bg';
+const bg=readLocal(bgKey)||{};
+let silentAudio=null;
+function silentWav(){
+  const n=16000,b=new ArrayBuffer(44+n),v=new DataView(b);
+  const str=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+n,true);str(8,'WAVE');str(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);
+  str(36,'data');v.setUint32(40,n,true);
+  new Uint8Array(b,44).fill(128);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+/* 必须在点击生成的当下调用，iOS 才允许播放 */
+function keepAlive(on){
+  if(!on){silentAudio?.pause();return}
+  if(!bg.audio)return;
+  if(!silentAudio){silentAudio=new Audio(silentWav());silentAudio.loop=true;silentAudio.setAttribute('playsinline','')}
+  silentAudio.play().catch(()=>{});
+}
+$('bgAudio').checked=!!bg.audio;
+$('bgAudio').onchange=e=>{bg.audio=e.target.checked;writeLocal(bgKey,bg);if(!bg.audio)keepAlive(false)};
+
 /* Init */
 function refreshAllUI(){
   renderBackupReminder();
@@ -4710,7 +4779,7 @@ let _viewing=null,_viewSrc='';
 async function openHistViewer(h){
   _viewing=h;_viewSrc='';
   const i=h.info||{};
-  const rows=h.info?[['站子',i.site||'未记录'],['模型',i.model],['人设',i.persona],['世界书',i.world||'无'],['尺寸',i.size||'未记录'],[h.tab==='gpt'?'提示词方案':'画师串',i.scheme],['姿势动作',i.pose]]:[['说明','这张是旧版本生成的，没有记录详细信息']];
+  const rows=h.info?[['站子',i.site||'未记录'],['模型',i.model],['人设',i.persona],['世界书',i.world||'无'],['尺寸',i.size||'未记录'],[h.tab==='gpt'?'提示词方案':'画师串',i.scheme],['姿势动作',i.pose],['数量',i.count||'未记录']]:[['说明','这张是旧版本生成的，没有记录详细信息']];
   rows.push(['类型',(h.tab||'').toUpperCase()],['时间',h.date?new Date(h.date).toLocaleString():'未知']);
   $('histViewInfo').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('');
   $('histViewImg').src=h.thumb||h.url;
@@ -4746,6 +4815,11 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.9',date:'2026-12-30',items:[
+    '修复删除历史图片时闪屏',
+    '接口返回的图片比所选数量多时会提示，图片详情里记录数量',
+    '设置里新增“后台播放”（静音）'
+  ]},
   {version:'1.4.8',date:'2026-12-30',items:[
     '参考图每次最多发送 6 张（原来是 4 张）'
   ]},
