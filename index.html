@@ -2913,6 +2913,10 @@ function renderLibraryView(){
   const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   $('libImportBtn').classList.toggle('hidden',isHistoryTab);
+  const isPose=activeLibTab==='pose';
+  $('libImportFile').accept=(isPose?'.doc,.pdf,':'')+'.docx,.txt,.md,.text,.json,application/json';
+  $('libImportBtn').title=isPose?'导入 DOC / DOCX / PDF / TXT / JSON':'导入 DOCX / TXT / JSON';
+  $('libImportBtn').setAttribute('aria-label',$('libImportBtn').title);
   $('libNewBtn').classList.toggle('hidden',isHistoryTab);
   $('libSearchRow').classList.toggle('hidden',isHistoryTab);
   $('histBatchToggleBtn').classList.toggle('hidden',!isHistoryTab);
@@ -3156,8 +3160,9 @@ $('libImportFile').onchange=async e=>{
           target.unshift(item);
           added++;
         }
-      }else if(['docx','txt','md','text'].includes(ext)){
+      }else if(['docx','txt','md','text'].includes(ext)||(activeLibTab==='pose'&&['doc','pdf'].includes(ext))){
         const text=await extractPersonaFile(f);
+        if(!text)throw Error('没有读到文字');
         const item={id:uid('lib'),name:f.name.replace(/\.[^.]+$/,''),content:text};
         if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative='';
         if(activeLibTab==='pose'||activeLibTab==='artist')item.images=[];
@@ -3438,10 +3443,67 @@ function renderPersonaCards(){
   updatePromptCount();
 }
 
+/* 旧版 Word（.doc）是二进制格式，这里只取正文文字 */
+function docText(buf){
+  const d=new DataView(buf),u8=new Uint8Array(buf);
+  const bad=()=>Error('这个 DOC 读不了，请另存为 DOCX 再导入');
+  if(buf.byteLength<512||d.getUint32(0)!==0xD0CF11E0)throw bad();
+  const ss=1<<d.getUint16(30,true),u32=o=>d.getUint32(o,true),at=n=>(n+1)*ss;
+  const fatSecs=[];
+  for(let i=0;i<109;i++)fatSecs.push(u32(76+i*4));
+  for(let s=u32(68),n=u32(72);n>0&&s<0xFFFFFFFA;n--){
+    for(let i=0;i<ss/4-1;i++)fatSecs.push(u32(at(s)+i*4));
+    s=u32(at(s)+ss-4);
+  }
+  fatSecs.length=u32(44);
+  const fat=[];
+  fatSecs.forEach(s=>{for(let i=0;i<ss/4;i++)fat.push(u32(at(s)+i*4))});
+  const join=parts=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out};
+  const chain=(start,table,read)=>{const parts=[];for(let s=start,n=0;s<0xFFFFFFFA&&n<=table.length;s=table[s],n++)parts.push(read(s));return join(parts)};
+  const big=start=>chain(start,fat,s=>u8.subarray(at(s),at(s)+ss));
+  const dir=big(u32(48)),dv=new DataView(dir.buffer),entries={};
+  let root=null;
+  for(let o=0;o+128<=dir.length;o+=128){
+    const len=dv.getUint16(o+64,true),type=dir[o+66];
+    if(!type||len<2)continue;
+    const e={start:dv.getUint32(o+116,true),size:dv.getUint32(o+120,true)};
+    if(type===5)root=e;else entries[new TextDecoder('utf-16le').decode(dir.subarray(o,o+len-2))]=e;
+  }
+  const stream=name=>{
+    const e=entries[name];
+    if(!e)throw bad();
+    if(e.size>=u32(56))return big(e.start).subarray(0,e.size);
+    const mini=big(root.start),mf=big(u32(60)),mv=new DataView(mf.buffer),table=[];
+    for(let i=0;i+4<=mf.length;i+=4)table.push(mv.getUint32(i,true));
+    return chain(e.start,table,s=>mini.subarray(s*64,s*64+64)).subarray(0,e.size);
+  };
+  const doc=stream('WordDocument'),w=new DataView(doc.buffer,doc.byteOffset,doc.byteLength);
+  const flags=w.getUint16(10,true);
+  if(flags&0x100)throw Error('这个 DOC 有密码，读不了');
+  const tbl=stream(flags&0x200?'1Table':'0Table'),t=new DataView(tbl.buffer,tbl.byteOffset,tbl.byteLength);
+  let o=w.getUint32(0x1A2,true);
+  while(tbl[o]===1)o+=3+t.getUint16(o+1,true);
+  if(tbl[o]!==2)throw bad();
+  const n=(t.getUint32(o+1,true)-4)/12,cps=o+5,pcds=cps+(n+1)*4,total=w.getUint32(0x4C,true);
+  let text='';
+  for(let i=0;i<n;i++){
+    const from=t.getUint32(cps+i*4,true),to=Math.min(t.getUint32(cps+i*4+4,true),total);
+    if(to<=from)continue;
+    const fc=t.getUint32(pcds+i*8+2,true),small=fc&0x40000000,pos=small?(fc&0x3FFFFFFF)/2:fc;
+    text+=new TextDecoder(small?'windows-1252':'utf-16le').decode(doc.subarray(pos,pos+(to-from)*(small?1:2)));
+  }
+  return text.replace(/\x13[^\x13\x14\x15]*\x14?/g,'').replace(/[\r\x0b\x0c]/g,'\n').replace(/\x07/g,'\t').replace(/[\x00-\x08\x0e-\x1f]/g,'').trim();
+}
+
 async function extractPersonaFile(f){
   const ext=f.name.split('.').pop().toLowerCase();
   if(['txt','md','text'].includes(ext))return (await f.text()).trim();
-  if(ext==='docx'){
+  if(ext==='doc'){
+    const buf=await f.arrayBuffer();
+    /* 有些 .doc 其实是改了后缀的 docx */
+    if(new Uint8Array(buf)[0]!==0x50)return docText(buf);
+  }
+  if(ext==='docx'||ext==='doc'){
     if(!window.mammoth)throw Error('DOCX 解析组件未加载，请检查网络后刷新');
     const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});
     return result.value.trim();
@@ -3453,7 +3515,7 @@ async function extractPersonaFile(f){
     for(let n=1;n<=pdf.numPages;n++){
       const page=await pdf.getPage(n);
       const content=await page.getTextContent();
-      pages.push(content.items.map(x=>x.str).join(' '));
+      pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(''));
     }
     return pages.join('\n').trim();
   }
@@ -4604,6 +4666,9 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.6',date:'2026-12-30',items:[
+    '姿势页导入支持 DOC 和 PDF'
+  ]},
   {version:'1.4.5',date:'2026-12-30',items:[
     '修复历史生图缩略图变黑，已经变黑的会自动重新生成',
     '更新日志按日期分组'
