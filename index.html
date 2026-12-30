@@ -4362,22 +4362,102 @@ $('exportModBtn').onclick=async()=>{
   downloadParts(parts,`Image-模块-${stamp()}.json`);
   setBackupStatus(`已导出 ${mods.length} 个模块`,'ok');
 };
-async function readJSONFile(e){
+/* 分块读备份：history 数组里的图片一条一条交给 onHistory，避免整包进内存导致页面重启 */
+async function readBackup(file,onHistory,step=2*1024*1024){
+  const dec=new TextDecoder(),rest=[];
+  let item=null,depth=0,inStr=false,carry=0,inHist=false,key=null,lastKey='';
+  const text=parts=>{const all=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of parts){all.set(p,o);o+=p.length}return dec.decode(all)};
+  for(let off=0;off<file.size;off+=step){
+    const c=new Uint8Array(await file.slice(off,off+step).arrayBuffer()),len=c.length;
+    let from=0,i=0;
+    const keep=to=>{if(to>from){if(item)item.push(c.slice(from,to));else if(!inHist)rest.push(c.slice(from,to))}from=to};
+    const slashes=(a,b)=>{let n=0;while(b-n>a&&c[b-n-1]===92)n++;return n===b-a?n+carry:n};
+    while(i<len){
+      if(inStr){
+        const q=c.indexOf(34,i),end=q<0?len:q,n=slashes(i,end);
+        if(key)key.push(c.slice(i,end));
+        carry=0;
+        if(q<0){carry=n%2;i=len;break}
+        i=q+1;
+        if(n%2){if(key)key.push(c.slice(q,q+1));continue}
+        inStr=false;
+        if(key){lastKey=text(key);key=null}
+        continue;
+      }
+      const ch=c[i];
+      if(ch===34){inStr=true;carry=0;if(depth===1)key=[]}
+      else if(ch===123||ch===91){
+        if(inHist&&depth===2&&ch===123){from=i;item=[]}
+        depth++;
+        if(ch===91&&depth===2&&lastKey==='history'){keep(i+1);inHist=true}
+      }else if(ch===125||ch===93){
+        depth--;
+        if(item&&depth===2){
+          keep(i+1);
+          const json=text(item);item=null;
+          await onHistory(JSON.parse(json));
+        }else if(inHist&&depth===1){inHist=false;from=i}
+      }
+      i++;
+    }
+    keep(len);
+  }
+  if(depth!==0||inStr)throw Error('文件不完整或格式不正确');
+  return JSON.parse(text(rest));
+}
+/* 原图直接存进 IndexedDB，内存里只留缩略图 */
+async function storeImported(h){
+  if(!h.id)h.id=uid('h');
+  if(!h.url)return h;
+  try{await idbSet(imgKey(h.id),h.url)}
+  catch(e){throw Error('存储空间不足，导入已停止')}
+  const thumb=await makeThumb(h.url);
+  if(thumb){h.thumb=thumb;delete h.thumbChecked}
+  if(h.thumb)delete h.url;
+  return h;
+}
+let _importing=false;
+async function runImport(e,job){
   const f=e.target.files[0];e.target.value='';
-  if(!f)return null;
-  try{return JSON.parse(await f.text())}catch(err){setBackupStatus('文件格式不正确','err');return null}
+  if(!f||_importing)return;
+  const go=async()=>{
+    _importing=true;
+    $('importAllBtn').disabled=$('importModBtn').disabled=true;
+    setBackupStatus('正在读取备份，请不要离开页面…');
+    try{await _archiveChain;await job(f)}
+    catch(err){setBackupStatus(err instanceof SyntaxError?'文件格式不正确':(err.message||'导入失败'),'err')}
+    finally{_importing=false;$('importAllBtn').disabled=$('importModBtn').disabled=false}
+  };
+  return go;
 }
 $('importAllBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
-  const x=await readJSONFile(e);if(!x)return;
-  askConfirm('导入全部数据','现有内容会被这个备份覆盖，确定继续吗？',()=>{
-    try{applyFull(x);setBackupStatus('导入成功','ok')}catch(err){setBackupStatus(err.message,'err')}
+  const go=await runImport(e,async f=>{
+    if((await f.slice(0,100).text()).includes('"imageStudioModules"'))throw Error('这不是完整备份文件，请用“导入所选”');
+    const list=[];
+    const x=await readBackup(f,async h=>{list.push(await storeImported(h));setBackupStatus(`已读入历史图 ${list.length} 张…`)});
+    if(Array.isArray(x.history))x.history=list;
+    applyFull(x);
+    repairThumbs();
+    setBackupStatus('导入成功','ok');
   });
+  if(go)askConfirm('导入全部数据','现有内容会被这个备份覆盖，确定继续吗？',go);
 };
 $('importModBtn').onclick=()=>{if(selectedModules().length)$('importModFile').click()};
 $('importModFile').onchange=async e=>{
-  const x=await readJSONFile(e);if(!x)return;
-  try{setBackupStatus(mergeModules(x,selectedModules()),'ok')}catch(err){setBackupStatus(err.message,'err')}
+  const mods=selectedModules();
+  const go=await runImport(e,async f=>{
+    const want=mods.includes('history'),have=new Set(state.history.map(h=>h.id)),list=[];
+    const x=await readBackup(f,async h=>{
+      if(!want||!h||have.has(h.id))return;
+      list.push(await storeImported(h));
+      setBackupStatus(`已读入历史图 ${list.length} 张…`);
+    });
+    if(Array.isArray(x.history))x.history=list;
+    setBackupStatus(mergeModules(x,mods),'ok');
+    repairThumbs();
+  });
+  if(go)go();
 };
 
 /* GitHub 备份：每个模块单独存文件，大文件分片，一次提交完成 */
@@ -4666,6 +4746,9 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.7',date:'2026-12-30',items:[
+    '修复导入大备份时页面重启，历史图改为一张一张读入'
+  ]},
   {version:'1.4.6',date:'2026-12-30',items:[
     '姿势页导入支持 DOC 和 PDF'
   ]},
